@@ -83,6 +83,36 @@ function drawRoundedRect(doc, x, y, w, h, r, fillColor) {
   doc.roundedRect(x, y, w, h, r).fill(fillColor);
 }
 
+// 印鑑ボックス描画（将来の電子署名対応）
+function drawStampBox(doc, cardX, cardY, cardW, cardH, pad) {
+  const boxSize = 65;
+  const boxX = cardX + cardW - pad - boxSize;
+  const boxY = cardY + cardH - pad - boxSize - 14;
+
+  // ラベル
+  doc.fontSize(7).fillColor(COLORS.textMuted);
+  doc.text('確認印', boxX, boxY, { width: boxSize, align: 'center' });
+
+  // 外枠（破線）
+  const rectY = boxY + 12;
+  const rectH = boxSize - 2;
+  doc.save();
+  doc.roundedRect(boxX, rectY, boxSize, rectH, 4)
+    .lineWidth(0.8).strokeColor(COLORS.border).dash(3, { space: 2 }).stroke();
+  doc.undash();
+
+  // 内側の円
+  const cx = boxX + boxSize / 2;
+  const cy = rectY + rectH / 2;
+  const r = 20;
+  doc.circle(cx, cy, r).lineWidth(1.2).strokeColor('#cc4444').stroke();
+
+  // 「印」テキスト
+  doc.fontSize(16).fillColor('#cc4444');
+  doc.text('印', cx - 10, cy - 10, { width: 20, align: 'center' });
+  doc.restore();
+}
+
 // 左ボーダー付きカード
 function drawLeftBorderCard(doc, x, y, w, h, borderColor, bgColor) {
   doc.roundedRect(x, y, w, h, 6).fill(bgColor);
@@ -299,8 +329,8 @@ function generateUserReportPDF(data) {
 
         if (seItems.length > 0) {
           let seH = 30;
-          seItems.forEach(([, v]) => { seH += measureText(doc, v, { width: contentW - 40, fontSize: 9 }) + 20; });
-          if (se.staff_name) seH += 16;
+          seItems.forEach(([, v]) => { seH += measureText(doc, v, { width: contentW - 40, fontSize: 9 }) + 24; });
+          if (se.staff_name) seH += 18;
 
           if (y + seH > cardY + cardH - pad) {
             doc.addPage();
@@ -334,6 +364,11 @@ function generateUserReportPDF(data) {
           y += seH + 8;
         }
       }
+
+      // 印鑑ボックス（右下）
+      const lastPageCardY = cardY;
+      const lastPageCardH = cardH;
+      drawStampBox(doc, cardX, lastPageCardY, cardW, lastPageCardH, pad);
 
       doc.end();
     } catch (err) {
@@ -525,11 +560,14 @@ function generateStaffReportPDF(staffReportData, userData, date) {
         y += ch + 24;
       }
 
+      // 印鑑ボックス（右下）
+      drawStampBox(doc, cardX, cardY, cardW, cardH, pad);
+
       // フッター
       const footerY = cardY + cardH - pad - 12;
       if (y < footerY) {
         doc.fontSize(8).fillColor(COLORS.textVeryMuted);
-        doc.text(`出力日時: ${new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}`, contentX, footerY, { width: contentW, align: 'center' });
+        doc.text(`出力日時: ${new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}`, contentX, footerY, { width: contentW - 80, align: 'center' });
       }
 
       doc.end();
