@@ -104,18 +104,41 @@ export class UserAttendanceCalendar {
   }
 
   /**
-   * 閲覧範囲内かチェック（過去12ヶ月〜先2ヶ月）
-   * @param {Date} date 
+   * ナビゲーションボタンの有効/無効を更新
+   */
+  updateNavButtons() {
+    const prevBtn = document.getElementById('prevMonthUser');
+    const nextBtn = document.getElementById('nextMonthUser');
+
+    if (prevBtn) {
+      const prevDate = new Date(this.currentDate);
+      prevDate.setMonth(prevDate.getMonth() - 1);
+      const disabled = !this.isWithinRange(prevDate);
+      prevBtn.disabled = disabled;
+      prevBtn.style.opacity = disabled ? '0.3' : '1';
+      prevBtn.style.pointerEvents = disabled ? 'none' : 'auto';
+    }
+
+    if (nextBtn) {
+      const nextDate = new Date(this.currentDate);
+      nextDate.setMonth(nextDate.getMonth() + 1);
+      const disabled = !this.isWithinRange(nextDate);
+      nextBtn.disabled = disabled;
+      nextBtn.style.opacity = disabled ? '0.3' : '1';
+      nextBtn.style.pointerEvents = disabled ? 'none' : 'auto';
+    }
+  }
+
+  /**
+   * 閲覧範囲内かチェック（当月〜先2ヶ月）
+   * @param {Date} date
    * @returns {boolean}
    */
   isWithinRange(date) {
     const now = new Date();
-    const pastLimit = new Date();
-    pastLimit.setFullYear(now.getFullYear() - 1);
-    const futureLimit = new Date();
-    futureLimit.setMonth(now.getMonth() + 2);
-
-    return date >= pastLimit && date <= futureLimit;
+    const targetYM = date.getFullYear() * 12 + date.getMonth();
+    const currentYM = now.getFullYear() * 12 + now.getMonth();
+    return targetYM >= currentYM && targetYM <= currentYM + 2;
   }
 
   /**
@@ -140,6 +163,9 @@ export class UserAttendanceCalendar {
         month: 'long'
       });
     }
+
+    // ナビゲーションボタンの有効/無効を更新
+    this.updateNavButtons();
 
     // 既存のモーダルを全て破棄
     this.destroyAllModals();
