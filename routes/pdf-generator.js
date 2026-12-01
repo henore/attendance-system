@@ -31,9 +31,10 @@ const COLORS = {
 // 共通ヘルパー
 function formatDateJapanese(dateString) {
   try {
-    const d = new Date(dateString + 'T00:00:00+09:00');
+    const [y, m, d] = dateString.split('-').map(Number);
     const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`;
+    const dayOfWeek = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return `${y}年${m}月${d}日（${weekdays[dayOfWeek]}）`;
   } catch { return dateString; }
 }
 
