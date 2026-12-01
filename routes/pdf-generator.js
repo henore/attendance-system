@@ -100,16 +100,6 @@ function drawStampBox(doc, cardX, cardY, cardW, cardH, pad) {
   doc.roundedRect(boxX, rectY, boxSize, rectH, 4)
     .lineWidth(0.8).strokeColor(COLORS.border).dash(3, { space: 2 }).stroke();
   doc.undash();
-
-  // 内側の円
-  const cx = boxX + boxSize / 2;
-  const cy = rectY + rectH / 2;
-  const r = 20;
-  doc.circle(cx, cy, r).lineWidth(1.2).strokeColor('#cc4444').stroke();
-
-  // 「印」テキスト
-  doc.fontSize(16).fillColor('#cc4444');
-  doc.text('印', cx - 10, cy - 10, { width: 20, align: 'center' });
   doc.restore();
 }
 
