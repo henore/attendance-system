@@ -158,7 +158,7 @@ function measureVariableHeight(doc, data, contentW, fs) {
         for (let c = 0; c < 2; c++) {
           const idx = r * 2 + c;
           if (idx < seValues.length) {
-            const textH = measureText(doc, seValues[idx], { width: cellW - 10, fontSize: 9 });
+            const textH = measureText(doc, seValues[idx], { width: cellW - 10, fontSize: fs.service });
             rowH = Math.max(rowH, 12 + textH + 6);
           }
         }
@@ -174,8 +174,8 @@ function measureVariableHeight(doc, data, contentW, fs) {
 
 // 可変セクションの最適フォントサイズを算出（A4 1ページに収めるため自動縮小）
 function calculateOptimalFontSizes(doc, data, contentW, availableH) {
-  const DEFAULT = { work: 10, reflection: 11, comment: 11 };
-  const MIN = 6;
+  const DEFAULT = { work: 10, reflection: 11, comment: 11, service: 9 };
+  const MIN = 5;
   const fs = { ...DEFAULT };
 
   let totalH = measureVariableHeight(doc, data, contentW, fs);
@@ -186,6 +186,7 @@ function calculateOptimalFontSizes(doc, data, contentW, availableH) {
   fs.work = Math.max(MIN, Math.round(fs.work * ratio * 10) / 10);
   fs.reflection = Math.max(MIN, Math.round(fs.reflection * ratio * 10) / 10);
   fs.comment = Math.max(MIN, Math.round(fs.comment * ratio * 10) / 10);
+  fs.service = Math.max(MIN, Math.round(fs.service * ratio * 10) / 10);
 
   // フォント縮小による行折り返し変化に対応する反復微調整
   for (let i = 0; i < 10; i++) {
@@ -195,7 +196,8 @@ function calculateOptimalFontSizes(doc, data, contentW, availableH) {
     fs.work = Math.max(MIN, Math.round(fs.work * adj * 10) / 10);
     fs.reflection = Math.max(MIN, Math.round(fs.reflection * adj * 10) / 10);
     fs.comment = Math.max(MIN, Math.round(fs.comment * adj * 10) / 10);
-    if (fs.work <= MIN && fs.reflection <= MIN && fs.comment <= MIN) break;
+    fs.service = Math.max(MIN, Math.round(fs.service * adj * 10) / 10);
+    if (fs.work <= MIN && fs.reflection <= MIN && fs.comment <= MIN && fs.service <= MIN) break;
   }
 
   return fs;
@@ -245,6 +247,7 @@ function generateUserReportPDF(data) {
       if (data.report.contact_time_1 || data.report.contact_time_2) fixedH += 38;
       fixedH += 38; // 健康状態（常に表示）
       if (data.report.bedtime || data.report.wakeup_time || data.report.sleep_quality) fixedH += 38;
+      fixedH += 70; // 印鑑ボックス予約領域（45pt枠 + 10ptラベル + 15pt余白）
 
       // 可変セクション用の利用可能高さを算出し、最適フォントサイズを決定
       const availableForVariable = (cardH - pad * 2) - fixedH;
@@ -423,7 +426,7 @@ function generateUserReportPDF(data) {
             for (let c = 0; c < 2; c++) {
               const idx = r * 2 + c;
               if (idx < seItems.length) {
-                const textH = measureText(doc, seItems[idx][1], { width: cellW - 10, fontSize: 9 });
+                const textH = measureText(doc, seItems[idx][1], { width: cellW - 10, fontSize: optFs.service });
                 rowH = Math.max(rowH, 12 + textH + 6);
               }
             }
@@ -451,7 +454,7 @@ function generateUserReportPDF(data) {
                 doc.fontSize(8).fillColor(COLORS.textMuted);
                 doc.text(`${seItems[idx][0]}:`, cx, sy, { width: cellW - 2 });
                 drawRoundedRect(doc, cx, sy + 12, cellW - 2, rowH - 12, 4, COLORS.white);
-                doc.fontSize(9).fillColor(COLORS.text);
+                doc.fontSize(optFs.service).fillColor(COLORS.text);
                 doc.text(seItems[idx][1], cx + 4, sy + 15, { width: cellW - 10 });
               }
             }
