@@ -84,21 +84,19 @@ function drawRoundedRect(doc, x, y, w, h, r, fillColor) {
   doc.roundedRect(x, y, w, h, r).fill(fillColor);
 }
 
-// 印鑑ボックス描画（将来の電子署名対応）
+// 印鑑ボックス描画（A4対応・小型化）
 function drawStampBox(doc, cardX, cardY, cardW, cardH, pad) {
-  const boxSize = 65;
+  const boxSize = 45;
   const boxX = cardX + cardW - pad - boxSize;
-  const boxY = cardY + cardH - pad - boxSize - 14;
+  const boxY = cardY + cardH - pad - boxSize - 10;
 
-  // ラベル
-  doc.fontSize(7).fillColor(COLORS.textMuted);
+  doc.fontSize(6).fillColor(COLORS.textMuted);
   doc.text('確認印', boxX, boxY, { width: boxSize, align: 'center' });
 
-  // 外枠（破線）
-  const rectY = boxY + 12;
+  const rectY = boxY + 10;
   const rectH = boxSize - 2;
   doc.save();
-  doc.roundedRect(boxX, rectY, boxSize, rectH, 4)
+  doc.roundedRect(boxX, rectY, boxSize, rectH, 3)
     .lineWidth(0.8).strokeColor(COLORS.border).dash(3, { space: 2 }).stroke();
   doc.undash();
   doc.restore();
@@ -116,8 +114,95 @@ function measureText(doc, text, opts = {}) {
   return doc.heightOfString(text || '', opts);
 }
 
+// 可変セクションの合計高さを測定（フォントサイズ指定）
+function measureVariableHeight(doc, data, contentW, fs) {
+  let h = 0;
+
+  // 作業内容
+  if (data.report.work_content) {
+    const textH = measureText(doc, data.report.work_content, { width: contentW - 12, fontSize: fs.work });
+    h += 12 + Math.max(18, textH + 8) + 6;
+  }
+
+  // 振り返り
+  if (data.report.reflection) {
+    const textH = measureText(doc, data.report.reflection, { width: contentW - 12, fontSize: fs.reflection });
+    h += 12 + Math.max(18, textH + 8) + 6;
+  }
+
+  // 面談希望
+  if (data.report.interview_request) {
+    const textH = measureText(doc, formatInterviewRequest(data.report.interview_request), { width: contentW - 12, fontSize: 10 });
+    h += 12 + Math.max(18, textH + 8) + 6;
+  }
+
+  // スタッフコメント
+  if (data.comment) {
+    const commentH = measureText(doc, data.comment.comment || '', { width: contentW - 28, fontSize: fs.comment });
+    h += Math.max(50, commentH + 48) + 8;
+  }
+
+  // サービス提供記録（2列×2行グリッド）
+  if (data.serviceEntry) {
+    const se = data.serviceEntry;
+    const seValues = [];
+    if (se.work_content) seValues.push(se.work_content);
+    if (se.support_content) seValues.push(se.support_content);
+    if (se.user_condition) seValues.push(se.user_condition);
+    if (se.attendance_info) seValues.push(se.attendance_info);
+    if (seValues.length > 0) {
+      const cellW = (contentW - 28) / 2;
+      h += 24;
+      for (let r = 0; r < Math.ceil(seValues.length / 2); r++) {
+        let rowH = 0;
+        for (let c = 0; c < 2; c++) {
+          const idx = r * 2 + c;
+          if (idx < seValues.length) {
+            const textH = measureText(doc, seValues[idx], { width: cellW - 10, fontSize: 9 });
+            rowH = Math.max(rowH, 12 + textH + 6);
+          }
+        }
+        h += rowH + 4;
+      }
+      if (se.staff_name) h += 14;
+      h += 8;
+    }
+  }
+
+  return h;
+}
+
+// 可変セクションの最適フォントサイズを算出（A4 1ページに収めるため自動縮小）
+function calculateOptimalFontSizes(doc, data, contentW, availableH) {
+  const DEFAULT = { work: 10, reflection: 11, comment: 11 };
+  const MIN = 6;
+  const fs = { ...DEFAULT };
+
+  let totalH = measureVariableHeight(doc, data, contentW, fs);
+  if (totalH <= availableH) return fs;
+
+  // 比率で一括縮小
+  const ratio = availableH / totalH;
+  fs.work = Math.max(MIN, Math.round(fs.work * ratio * 10) / 10);
+  fs.reflection = Math.max(MIN, Math.round(fs.reflection * ratio * 10) / 10);
+  fs.comment = Math.max(MIN, Math.round(fs.comment * ratio * 10) / 10);
+
+  // フォント縮小による行折り返し変化に対応する反復微調整
+  for (let i = 0; i < 10; i++) {
+    totalH = measureVariableHeight(doc, data, contentW, fs);
+    if (totalH <= availableH) return fs;
+    const adj = Math.max(0.9, availableH / totalH);
+    fs.work = Math.max(MIN, Math.round(fs.work * adj * 10) / 10);
+    fs.reflection = Math.max(MIN, Math.round(fs.reflection * adj * 10) / 10);
+    fs.comment = Math.max(MIN, Math.round(fs.comment * adj * 10) / 10);
+    if (fs.work <= MIN && fs.reflection <= MIN && fs.comment <= MIN) break;
+  }
+
+  return fs;
+}
+
 /**
- * ユーザー日報PDF生成
+ * ユーザー日報PDF生成（A4 1ページ固定レイアウト）
  */
 function generateUserReportPDF(data) {
   return new Promise((resolve, reject) => {
@@ -144,6 +229,28 @@ function generateUserReportPDF(data) {
       const pad = 20;
       const contentX = cardX + pad;
       const contentW = cardW - pad * 2;
+
+      // === 固定セクションの高さ合計を計算 ===
+      let fixedH = 0;
+      fixedH += 26 + 22 + 12; // ヘッダー（名前・日付・区切り線）
+      fixedH += 50 + 10;       // 出退勤グリッド・区切り線
+      fixedH += 20;             // 「日報内容」タイトル
+
+      const infoItems = [];
+      if (data.report.work_location) infoItems.push(['作業場所', formatWorkLocation(data.report.work_location)]);
+      if (data.report.pc_number) infoItems.push(['PC番号', data.report.pc_number]);
+      if (data.report.external_work_location) infoItems.push(['施設外就労先', data.report.external_work_location]);
+      if (infoItems.length > 0) fixedH += 38;
+
+      if (data.report.contact_time_1 || data.report.contact_time_2) fixedH += 38;
+      fixedH += 38; // 健康状態（常に表示）
+      if (data.report.bedtime || data.report.wakeup_time || data.report.sleep_quality) fixedH += 38;
+
+      // 可変セクション用の利用可能高さを算出し、最適フォントサイズを決定
+      const availableForVariable = (cardH - pad * 2) - fixedH;
+      const optFs = calculateOptimalFontSizes(doc, data, contentW, availableForVariable);
+
+      // === 描画開始 ===
       let y = cardY + pad;
 
       // ヘッダー
@@ -154,7 +261,6 @@ function generateUserReportPDF(data) {
       doc.text(formatDateJapanese(data.date), contentX, y, { width: contentW, align: 'center' });
       y += 22;
 
-      // 区切り線
       doc.moveTo(contentX, y).lineTo(contentX + contentW, y).strokeColor(COLORS.primary).lineWidth(2).stroke();
       y += 12;
 
@@ -175,7 +281,6 @@ function generateUserReportPDF(data) {
       });
       y += 50;
 
-      // 区切り線
       doc.moveTo(contentX, y).lineTo(contentX + contentW, y).strokeColor(COLORS.borderLight).lineWidth(1).stroke();
       y += 10;
 
@@ -184,27 +289,23 @@ function generateUserReportPDF(data) {
       doc.text('日報内容', contentX, y, { width: contentW });
       y += 20;
 
-      // ラベル+値を描画するヘルパー
-      const drawLabelValue = (label, value, opts = {}) => {
-        if (!value && !opts.force) return;
+      // ラベル+値描画ヘルパー（フォントサイズ可変）
+      const drawLV = (label, value, fontSize) => {
+        if (!value) return;
         doc.fontSize(8).fillColor('#495057');
         doc.text(label, contentX, y, { width: contentW });
         y += 12;
-        const textH = measureText(doc, value || '-', { width: contentW - 12, fontSize: opts.fontSize || 10 });
+        const textH = measureText(doc, value || '-', { width: contentW - 12, fontSize });
         drawRoundedRect(doc, contentX, y, contentW, Math.max(18, textH + 8), 4, COLORS.background);
-        doc.fontSize(opts.fontSize || 10).fillColor(COLORS.text);
+        doc.fontSize(fontSize).fillColor(COLORS.text);
         doc.text(value || '-', contentX + 6, y + 4, { width: contentW - 12 });
         y += Math.max(18, textH + 8) + 6;
       };
 
-      // 作業内容
-      drawLabelValue('作業内容', data.report.work_content);
+      // 作業内容（フォントサイズ自動調整）
+      drawLV('作業内容', data.report.work_content, optFs.work);
 
       // 作業場所・PC番号・施設外（横並び）
-      const infoItems = [];
-      if (data.report.work_location) infoItems.push(['作業場所', formatWorkLocation(data.report.work_location)]);
-      if (data.report.pc_number) infoItems.push(['PC番号', data.report.pc_number]);
-      if (data.report.external_work_location) infoItems.push(['施設外就労先', data.report.external_work_location]);
       if (infoItems.length > 0) {
         const iw = (contentW - (infoItems.length - 1) * 8) / infoItems.length;
         infoItems.forEach(([label, val], i) => {
@@ -269,26 +370,19 @@ function generateUserReportPDF(data) {
         y += 38;
       }
 
-      // 振り返り
-      drawLabelValue('振り返り・感想', data.report.reflection, { fontSize: 11 });
+      // 振り返り・感想（フォントサイズ自動調整）
+      drawLV('振り返り・感想', data.report.reflection, optFs.reflection);
 
       // 面談希望
       if (data.report.interview_request) {
-        drawLabelValue('面談希望', formatInterviewRequest(data.report.interview_request));
+        drawLV('面談希望', formatInterviewRequest(data.report.interview_request), 10);
       }
 
-      // スタッフコメント（紫グラデ背景）
+      // スタッフコメント（紫グラデ背景、フォントサイズ自動調整）
       if (data.comment) {
         const commentText = data.comment.comment || '';
-        const commentH = measureText(doc, commentText, { width: contentW - 24, fontSize: 11 });
-        const boxH = Math.max(60, commentH + 48);
-
-        if (y + boxH > cardY + cardH - pad) {
-          doc.addPage();
-          drawGradientBackground(doc);
-          drawRoundedRect(doc, cardX, cardY, cardW, cardH, 15, COLORS.white);
-          y = cardY + pad;
-        }
+        const commentH = measureText(doc, commentText, { width: contentW - 28, fontSize: optFs.comment });
+        const boxH = Math.max(50, commentH + 48);
 
         const grad = doc.linearGradient(contentX, y, contentX + contentW, y);
         grad.stop(0, COLORS.primary);
@@ -300,7 +394,7 @@ function generateUserReportPDF(data) {
 
         doc.roundedRect(contentX + 8, y + 22, contentW - 16, boxH - 38, 5).fillOpacity(0.1).fill(COLORS.white);
         doc.fillOpacity(1);
-        doc.fontSize(11).fillColor(COLORS.white);
+        doc.fontSize(optFs.comment).fillColor(COLORS.white);
         doc.text(commentText, contentX + 14, y + 26, { width: contentW - 28 });
 
         doc.fontSize(8).fillColor(COLORS.white).opacity(0.9);
@@ -309,7 +403,7 @@ function generateUserReportPDF(data) {
         y += boxH + 8;
       }
 
-      // サービス提供記録
+      // サービス提供記録（2列×2行グリッド）
       if (data.serviceEntry) {
         const se = data.serviceEntry;
         const seItems = [];
@@ -319,34 +413,50 @@ function generateUserReportPDF(data) {
         if (se.attendance_info) seItems.push(['勤怠', se.attendance_info]);
 
         if (seItems.length > 0) {
-          let seH = 30;
-          seItems.forEach(([, v]) => { seH += measureText(doc, v, { width: contentW - 40, fontSize: 9 }) + 24; });
-          if (se.staff_name) seH += 18;
+          const cellW = (contentW - 28) / 2;
+          let seH = 24; // タイトル行
 
-          if (y + seH > cardY + cardH - pad) {
-            doc.addPage();
-            drawGradientBackground(doc);
-            drawRoundedRect(doc, cardX, cardY, cardW, cardH, 15, COLORS.white);
-            y = cardY + pad;
+          // 2行分の高さを事前計算
+          const rowHeights = [];
+          for (let r = 0; r < Math.ceil(seItems.length / 2); r++) {
+            let rowH = 0;
+            for (let c = 0; c < 2; c++) {
+              const idx = r * 2 + c;
+              if (idx < seItems.length) {
+                const textH = measureText(doc, seItems[idx][1], { width: cellW - 10, fontSize: 9 });
+                rowH = Math.max(rowH, 12 + textH + 6);
+              }
+            }
+            rowHeights.push(rowH);
+            seH += rowH + 4;
           }
+          if (se.staff_name) seH += 14;
 
+          // 背景・左ボーダー
           drawRoundedRect(doc, contentX, y, contentW, seH, 8, COLORS.serviceBg);
           doc.rect(contentX, y, 4, seH).fill(COLORS.serviceBorder);
 
+          // タイトル
           doc.fontSize(10).fillColor(COLORS.text);
           doc.text('サービス提供記録', contentX + 12, y + 8, { width: contentW - 24 });
           let sy = y + 24;
 
-          seItems.forEach(([label, val]) => {
-            doc.fontSize(8).fillColor(COLORS.textMuted);
-            doc.text(`${label}:`, contentX + 12, sy, { width: contentW - 30 });
-            sy += 12;
-            const th = measureText(doc, val, { width: contentW - 40, fontSize: 9 });
-            drawRoundedRect(doc, contentX + 10, sy, contentW - 20, th + 6, 4, COLORS.white);
-            doc.fontSize(9).fillColor(COLORS.text);
-            doc.text(val, contentX + 14, sy + 3, { width: contentW - 28 });
-            sy += th + 12;
-          });
+          // 2列グリッド描画
+          for (let r = 0; r < Math.ceil(seItems.length / 2); r++) {
+            const rowH = rowHeights[r];
+            for (let c = 0; c < 2; c++) {
+              const idx = r * 2 + c;
+              if (idx < seItems.length) {
+                const cx = contentX + 10 + c * (cellW + 8);
+                doc.fontSize(8).fillColor(COLORS.textMuted);
+                doc.text(`${seItems[idx][0]}:`, cx, sy, { width: cellW - 2 });
+                drawRoundedRect(doc, cx, sy + 12, cellW - 2, rowH - 12, 4, COLORS.white);
+                doc.fontSize(9).fillColor(COLORS.text);
+                doc.text(seItems[idx][1], cx + 4, sy + 15, { width: cellW - 10 });
+              }
+            }
+            sy += rowH + 4;
+          }
 
           if (se.staff_name) {
             doc.fontSize(7).fillColor(COLORS.textMuted);
@@ -356,10 +466,8 @@ function generateUserReportPDF(data) {
         }
       }
 
-      // 印鑑ボックス（右下）
-      const lastPageCardY = cardY;
-      const lastPageCardH = cardH;
-      drawStampBox(doc, cardX, lastPageCardY, cardW, lastPageCardH, pad);
+      // 印鑑ボックス（右下固定）
+      drawStampBox(doc, cardX, cardY, cardW, cardH, pad);
 
       doc.end();
     } catch (err) {
