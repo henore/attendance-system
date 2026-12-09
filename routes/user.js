@@ -81,11 +81,14 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth) => {
                 });
             }
 
+            // 振り返りの改行除去・文字数制限
+            const cleanedReflection = reflection.replace(/[\r\n]/g, '').slice(0, 200);
+
             // 日報登録または更新
             const sqlParams = [
                 userId, today, workContent, externalWorkLocation || null, workLocation || null, pcNumber || null,
                 temperature, appetite, medicationTime || null, bedtime, wakeupTime,
-                sleepQuality, reflection, interviewRequest || null,
+                sleepQuality, cleanedReflection, interviewRequest || null,
                 contactTime1 || null, contactTime2 || null
             ];
 

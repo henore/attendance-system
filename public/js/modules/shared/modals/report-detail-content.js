@@ -292,7 +292,7 @@ function generateUserReportSection(report, userRole) {
             class="form-control admin-editable"
             id="editReflection"
             rows="3"
-            maxlength="500">${report.reflection || ''}</textarea>
+            maxlength="200">${report.reflection || ''}</textarea>
         ` : `
           <div class="text-content">${report.reflection || ''}</div>
         `}

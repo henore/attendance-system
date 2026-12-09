@@ -148,6 +148,9 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         return res.status(400).json({ success: false, error: 'コメントを入力してください' });
       }
 
+      // 改行除去・文字数制限
+      const cleanedComment = comment.replace(/[\r\n]/g, '').trim().slice(0, 200);
+
       // 既存のコメントを確認
       const existing = await dbGet(
         'SELECT id FROM staff_comments WHERE user_id = ? AND date = ?',
@@ -158,13 +161,13 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         // 更新
         await dbRun(
           'UPDATE staff_comments SET comment = ?, staff_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-          [comment.trim(), staffId, existing.id]
+          [cleanedComment, staffId, existing.id]
         );
       } else {
         // 新規作成
         await dbRun(
           'INSERT INTO staff_comments (user_id, staff_id, date, comment) VALUES (?, ?, ?, ?)',
-          [userId, staffId, date, comment.trim()]
+          [userId, staffId, date, cleanedComment]
         );
       }
 
@@ -766,6 +769,9 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
             });
         }
 
+        // 振り返りの改行除去・文字数制限
+        const cleanedReflection = reflection ? reflection.replace(/[\r\n]/g, '').slice(0, 200) : reflection;
+
         // 日報を更新
         await dbRun(`
             UPDATE daily_reports SET
@@ -796,7 +802,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
             bedtime,
             wakeupTime,
             sleepQuality,
-            reflection,
+            cleanedReflection,
             interviewRequest,
             contactTime1 || null,
             contactTime2 || null,

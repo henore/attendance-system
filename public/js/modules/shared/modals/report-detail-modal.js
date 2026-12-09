@@ -549,13 +549,13 @@ export class ReportDetailModal {
             class="form-control"
             id="staffCommentTextarea"
             rows="4"
-            placeholder="利用者への返信、アドバイス、気づいた点などを記入してください..."
-            maxlength="500"
+            placeholder="利用者への返信、アドバイス、気づいた点などを記入してください...（200文字以内）"
+            maxlength="200"
             ${!isEditable ? 'readonly' : ''}
           >${existingComment}</textarea>
           <div class="comment-char-count">
             <small class="text-muted">
-              <span id="commentCharCount">${existingComment.length}</span>/500文字
+              <span id="commentCharCount">${existingComment.length}</span>/200文字
             </small>
           </div>
         </div>
@@ -713,7 +713,13 @@ export class ReportDetailModal {
    * コメント入力ハンドラ
    */
   handleCommentInput(textarea) {
-    this.updateCharCount(textarea.value.length);
+    const cleaned = textarea.value.replace(/[\r\n]/g, '');
+    if (cleaned !== textarea.value) {
+      const pos = textarea.selectionStart - (textarea.value.length - cleaned.length);
+      textarea.value = cleaned;
+      textarea.setSelectionRange(pos, pos);
+    }
+    this.updateCharCount(cleaned.length);
   }
 
   /**
@@ -984,7 +990,7 @@ export class ReportDetailModal {
       bedtime: bedtimeEl?.value || null,
       wakeupTime: wakeupTimeEl?.value || null,
       sleepQuality: sleepQualityEl?.value || 'good',
-      reflection: reflectionEl?.value.trim() || '',
+      reflection: reflectionEl?.value.replace(/[\r\n]/g, '').trim() || '',
       interviewRequest: interviewRequestEl?.value || null,
       contactTime1: contactTime1El?.value || null,
       contactTime2: contactTime2El?.value || null

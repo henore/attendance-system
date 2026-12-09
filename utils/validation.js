@@ -110,8 +110,8 @@ class ValidationRules {
     static commentValidation() {
         return [
             body('comment')
-                .isLength({ min: 1, max: 500 })
-                .withMessage('コメントは1文字以上500文字以下で入力してください')
+                .isLength({ min: 1, max: 200 })
+                .withMessage('コメントは1文字以上200文字以下で入力してください')
                 .matches(/^[^\<\>\&]*$/)
                 .withMessage('コメントに無効な文字が含まれています'),
             

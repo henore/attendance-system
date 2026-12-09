@@ -81,6 +81,9 @@ export class UserReportHandler {
         form.dataset.attendance = JSON.stringify(this.currentAttendance);
       }
 
+      // 振り返りの文字数カウント・改行除去
+      this.setupReflectionValidation();
+
       // 作業場所に応じた施設外就労先の必須制御を設定
       this.setupWorkLocationValidation();
 
@@ -266,8 +269,10 @@ export class UserReportHandler {
             <label for="reflection" class="form-label">
               <i class="fas fa-lightbulb"></i> 振り返り・感想
             </label>
-            <textarea class="form-control" id="reflection" rows="2" 
-                      placeholder="今日の振り返りや感想を記入してください..." required>${report.reflection || ''}</textarea>
+            <textarea class="form-control" id="reflection" rows="2"
+                      maxlength="200"
+                      placeholder="今日の振り返りや感想を記入してください...（200文字以内）" required>${report.reflection || ''}</textarea>
+            <small class="text-muted"><span id="reflectionCharCount">${(report.reflection || '').length}</span>/200文字</small>
           </div>
         </div>
         
@@ -409,6 +414,25 @@ export class UserReportHandler {
   }
 
   /**
+   * 振り返りの文字数カウント・改行自動除去
+   */
+  setupReflectionValidation() {
+    const reflection = document.getElementById('reflection');
+    if (!reflection) return;
+
+    reflection.addEventListener('input', () => {
+      const cleaned = reflection.value.replace(/[\r\n]/g, '');
+      if (cleaned !== reflection.value) {
+        const pos = reflection.selectionStart - (reflection.value.length - cleaned.length);
+        reflection.value = cleaned;
+        reflection.setSelectionRange(pos, pos);
+      }
+      const countEl = document.getElementById('reflectionCharCount');
+      if (countEl) countEl.textContent = cleaned.length;
+    });
+  }
+
+  /**
    * 作業場所に応じた施設外就労先の必須制御を設定
    */
   setupWorkLocationValidation() {
@@ -532,7 +556,7 @@ export class UserReportHandler {
       bedtime: document.getElementById('bedtime').value,
       wakeupTime: document.getElementById('wakeupTime').value,
       sleepQuality: document.getElementById('sleepQuality').value,
-      reflection: document.getElementById('reflection').value,
+      reflection: document.getElementById('reflection').value.replace(/[\r\n]/g, ''),
       interviewRequest: document.getElementById('interviewRequest').value,
       contactTime1: document.getElementById('contactTime1').value || null,
       contactTime2: document.getElementById('contactTime2').value || null
