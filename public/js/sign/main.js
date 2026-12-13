@@ -242,9 +242,9 @@ class SignApp {
         <div class="sign-calendar-section">
           <button class="sign-calendar-toggle" id="calendarToggle">
             <span><i class="fas fa-calendar-alt"></i> 当月の署名状況</span>
-            <i class="fas fa-chevron-down" id="calendarChevron"></i>
+            <i class="fas fa-chevron-up" id="calendarChevron"></i>
           </button>
-          <div class="sign-calendar-body" id="calendarBody" style="display:none;">
+          <div class="sign-calendar-body" id="calendarBody">
             ${this.renderCalendar(data.date, statusData)}
           </div>
         </div>
