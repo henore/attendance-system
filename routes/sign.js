@@ -203,7 +203,10 @@ module.exports = (dbGet, dbAll, dbRun) => {
         return res.status(404).json({ success: false, error: '署名が見つかりません' });
       }
 
-      res.json({ success: true, signature });
+      // 確認画面と同じデータも返す
+      const confirmData = await getConfirmationData(parseInt(userId), date, dbGet, dbAll);
+
+      res.json({ success: true, signature, confirmData });
     } catch (error) {
       console.error('署名データ取得エラー:', error);
       res.status(500).json({ success: false, error: '署名データの取得に失敗しました' });

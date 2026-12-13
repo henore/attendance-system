@@ -212,6 +212,12 @@ export class SharedAttendanceManagement {
       const btn = e.target.closest('.btn-edit-attendance');
       this.editHandler.editAttendance(btn.dataset);
     }
+
+    // 署名プレビューボタン
+    if (e.target.closest('.btn-show-signature')) {
+      const btn = e.target.closest('.btn-show-signature');
+      this.showSignaturePreview(btn.dataset.userId, btn.dataset.userName, btn.dataset.date);
+    }
   });
 }
 
@@ -758,6 +764,87 @@ async searchAttendanceRecords() {
     } catch (error) {
       console.error('スタッフ日報取得エラー:', error);
       this.parent.showNotification('日報の取得に失敗しました', 'danger');
+    }
+  }
+
+  async showSignaturePreview(userId, userName, date) {
+    try {
+      const res = await fetch(`/api/sign/signature/${userId}/${date}`);
+      const data = await res.json();
+      if (!data.success) {
+        this.app.showNotification('署名データの取得に失敗しました', 'warning');
+        return;
+      }
+
+      const dateObj = new Date(date + 'T00:00:00');
+      const days = ['日','月','火','水','木','金','土'];
+      const dateStr = `${dateObj.getFullYear()}年${dateObj.getMonth() + 1}月${dateObj.getDate()}日（${days[dateObj.getDay()]}）`;
+      const cd = data.confirmData || {};
+      const att = cd.attendance || {};
+      const workHours = att.workHours || 0;
+      const workHoursStr = `${Math.floor(workHours)}時間${Math.round((workHours % 1) * 60)}分`;
+
+      const modalHtml = `
+        <div class="modal fade" id="signaturePreviewModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+              <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title"><i class="fas fa-clipboard-check"></i> サービス提供記録本人確認 - ${userName}</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-3 text-center">
+                  <span class="badge bg-primary" style="font-size:0.95rem;">${dateStr}</span>
+                </div>
+                <div class="card mb-3">
+                  <div class="card-body py-2">
+                    <h6 class="card-title mb-2"><i class="fas fa-clock"></i> 出退勤情報</h6>
+                    <table class="table table-sm table-borderless mb-0">
+                      <tr><td class="text-muted" style="width:100px;">出勤時刻</td><td class="fw-bold">${att.clockIn || '-'}</td>
+                          <td class="text-muted" style="width:100px;">退勤時刻</td><td class="fw-bold">${att.clockOut || '-'}</td></tr>
+                      <tr><td class="text-muted">休憩時間</td><td class="fw-bold">${att.breakMinutes || 0}分</td>
+                          <td class="text-muted">作業時間</td><td class="fw-bold">${workHoursStr}</td></tr>
+                    </table>
+                  </div>
+                </div>
+                <div class="card mb-3">
+                  <div class="card-body py-2">
+                    <h6 class="card-title mb-2"><i class="fas fa-tasks"></i> 作業内容</h6>
+                    <div class="bg-light rounded p-2" style="font-size:0.9rem;white-space:pre-wrap;">${cd.workContent || '<span class="text-muted fst-italic">記録なし</span>'}</div>
+                  </div>
+                </div>
+                <div class="card mb-3">
+                  <div class="card-body py-2">
+                    <h6 class="card-title mb-2"><i class="fas fa-hands-helping"></i> 支援内容</h6>
+                    <div class="bg-light rounded p-2" style="font-size:0.9rem;white-space:pre-wrap;">${cd.supportContent || '<span class="text-muted fst-italic">記録なし</span>'}</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-body py-2 text-center">
+                    <h6 class="card-title mb-2"><i class="fas fa-pen-nib"></i> 本人署名</h6>
+                    <img src="${data.signature.signature_data}" alt="署名" style="max-width:100%;max-height:200px;border:1px solid #dee2e6;border-radius:8px;">
+                    <div class="text-muted mt-2" style="font-size:0.8rem;">
+                      <i class="fas fa-clock"></i> 署名日時: ${new Date(data.signature.confirmed_at).toLocaleString('ja-JP')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const existing = document.getElementById('signaturePreviewModal');
+      if (existing) existing.remove();
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+      const modal = new bootstrap.Modal(document.getElementById('signaturePreviewModal'));
+      modal.show();
+      document.getElementById('signaturePreviewModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('signaturePreviewModal')?.remove();
+      });
+    } catch (error) {
+      console.error('署名プレビューエラー:', error);
+      this.app.showNotification('署名データの取得に失敗しました', 'danger');
     }
   }
 

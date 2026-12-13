@@ -229,8 +229,16 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
       } catch (e) { /* ignore */ }
     });
 
+    // 署名状況取得
+    const signedUsers = await dbAll(
+      'SELECT user_id FROM signatures WHERE date = ?',
+      [date]
+    );
+    const signedSet = new Set(signedUsers.map(s => s.user_id));
+
     processedRecords.forEach(r => {
       r.has_pending_correction = pendingByRecordId.has(r.id) || pendingByUserDate.has(`${r.user_id}_${r.date}`);
+      r.has_signature = signedSet.has(r.user_id);
     });
 
     res.json({
