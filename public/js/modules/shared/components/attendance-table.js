@@ -398,15 +398,6 @@ export class AttendanceTable {
       status = '<span class="text-muted">-</span>';
     }
 
-    // 署名状態
-    if (record.clock_out) {
-      if (record.has_signature) {
-        status += '<span class="badge bg-success"><i class="fas fa-pen-nib"></i> 署名済</span>';
-      } else {
-        status += '<span class="badge bg-secondary"><i class="fas fa-pen-nib"></i> 未署名</span>';
-      }
-    }
-
     return status;
   }
 
@@ -433,7 +424,7 @@ export class AttendanceTable {
     // 署名プレビューボタン（利用者で署名済みの場合）
     if (record.user_role === 'user' && record.has_signature) {
       buttons.push(`
-        <button class="btn btn-sm btn-outline-success btn-show-signature"
+        <button class="btn btn-sm btn-outline-primary btn-show-signature"
                 data-user-id="${record.user_id}"
                 data-user-name="${record.user_name}"
                 data-date="${date}"
@@ -520,6 +511,20 @@ export class AttendanceTable {
           </button>
         `);
       }
+
+      // 署名プレビューボタン
+      if (record.has_signature) {
+        buttons.push(`
+          <button class="btn btn-sm btn-outline-primary btn-show-signature"
+                  data-user-id="${record.user_id}"
+                  data-user-name="${record.user_name}"
+                  data-date="${date}"
+                  title="署名確認">
+            <i class="fas fa-pen-nib"></i>
+          </button>
+        `);
+      }
+
       if (this.userRole === 'admin') {
         return buttons.length > 0 ?
           `<div class="btn-group" role="group">${buttons.join('')}</div>` :

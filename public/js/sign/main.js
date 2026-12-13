@@ -37,31 +37,42 @@ class SignApp {
   // ログイン画面
   showLoginScreen() {
     this.app.innerHTML = `
-      <div class="sign-login-container">
-        <div class="sign-login-card">
-          <div class="sign-login-title">
-            <i class="fas fa-file-signature"></i><br>
-            サービス提供記録<br>本人確認
+      <div class="login-container">
+        <div class="card login-card">
+          <div class="card-header bg-primary text-white text-center">
+            <h3><i class="fas fa-file-signature"></i> サービス提供記録 本人確認</h3>
           </div>
-          <form id="signLoginForm">
-            <div class="mb-3">
-              <label class="form-label">ユーザー名</label>
-              <input type="text" class="form-control" id="signUsername" autocomplete="username" required>
+          <div class="card-body">
+            <div class="login-clock-display text-center mb-4">
+              <div id="signClock" class="display-4 text-primary">
+                <i class="far fa-clock"></i> --:--:--
+              </div>
+              <div id="signDate" class="h5 text-muted mt-2">
+                ----年--月--日（-）
+              </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label">パスワード</label>
-              <input type="password" class="form-control" id="signPassword" autocomplete="current-password" required>
-            </div>
-            <button type="submit" class="btn btn-confirm w-100">
-              <i class="fas fa-sign-in-alt"></i> ログイン
-            </button>
-          </form>
-          <div id="signLoginError" class="text-danger text-center mt-3" style="display:none;"></div>
+            <hr class="my-4">
+            <form id="signLoginForm">
+              <div class="mb-3">
+                <label for="signUsername" class="form-label">ユーザーID</label>
+                <input type="text" class="form-control" id="signUsername" autocomplete="username" required autofocus>
+              </div>
+              <div class="mb-3">
+                <label for="signPassword" class="form-label">パスワード</label>
+                <input type="password" class="form-control" id="signPassword" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-sign-in-alt"></i> ログイン
+              </button>
+            </form>
+            <div id="signLoginError" class="text-danger text-center mt-3" style="display:none;"></div>
+          </div>
         </div>
       </div>
     `;
 
     document.getElementById('signLoginForm').addEventListener('submit', (e) => this.handleLogin(e));
+    this.startLoginClock();
   }
 
   async handleLogin(e) {
@@ -91,8 +102,34 @@ class SignApp {
     }
   }
 
+  startLoginClock() {
+    if (this.clockInterval) clearInterval(this.clockInterval);
+    const update = () => {
+      const now = new Date();
+      const clock = document.getElementById('signClock');
+      const dateEl = document.getElementById('signDate');
+      if (clock) {
+        clock.innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleTimeString('ja-JP')}`;
+      }
+      if (dateEl) {
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
+      }
+    };
+    update();
+    this.clockInterval = setInterval(update, 1000);
+  }
+
+  stopLoginClock() {
+    if (this.clockInterval) {
+      clearInterval(this.clockInterval);
+      this.clockInterval = null;
+    }
+  }
+
   // 確認画面
   async showConfirmScreen(date = null) {
+    this.stopLoginClock();
     this.app.innerHTML = `
       <div class="sign-confirm-container">
         <div class="text-center py-5">
@@ -191,7 +228,7 @@ class SignApp {
 
           ${!data.isSigned ? `
             <div class="sign-buttons">
-              <button class="btn btn-confirm" id="signConfirmBtn" ${!data.attendance.clockOut ? 'disabled' : ''}>
+              <button class="btn btn-primary" id="signConfirmBtn" ${!data.attendance.clockOut ? 'disabled' : ''}>
                 <i class="fas fa-check"></i> 内容を確認しました
               </button>
               <button class="btn btn-error-report" id="signErrorBtn">
@@ -320,7 +357,7 @@ class SignApp {
             <button class="btn btn-outline-secondary" id="backToConfirmBtn">
               <i class="fas fa-arrow-left"></i> 記録確認に戻る
             </button>
-            <button class="btn btn-confirm" id="completeSignBtn">
+            <button class="btn btn-primary" id="completeSignBtn">
               <i class="fas fa-check-circle"></i> 署名を完了する
             </button>
           </div>
