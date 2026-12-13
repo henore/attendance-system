@@ -49,6 +49,17 @@ log "===== 再インストール開始 (pull=${DO_PULL}) ====="
 
 cd "$PROJECT_DIR"
 
+# DBバックアップ（pull/リビルド前に必ず取得）
+DB_DIR="${PROJECT_DIR}/database"
+DB_BACKUP_DIR="${PROJECT_DIR}/backupdb"
+mkdir -p "$DB_BACKUP_DIR"
+for db_file in attendance.db sessions.db; do
+    if [ -f "${DB_DIR}/${db_file}" ]; then
+        cp "${DB_DIR}/${db_file}" "${DB_BACKUP_DIR}/${db_file}"
+        log "DBバックアップ: ${db_file} → backupdb/"
+    fi
+done
+
 # Git最新化
 if [ "$DO_PULL" -eq 1 ]; then
     log "git reset --hard HEAD"
