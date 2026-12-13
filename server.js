@@ -164,6 +164,7 @@ const trialVisitsRouter = require('./routes/trial-visits')(dbGet, dbAll, dbRun, 
 const lineRouter = require('./routes/line');
 const excelExportRouter = require('./routes/excel-export')(dbGet, dbAll, dbRun, requireAuth, requireRole);
 const holidaysRouter = require('./routes/holidays')(requireAuth);
+const signRouter = require('./routes/sign')(dbGet, dbAll, dbRun);
 
 // 認証チェック用エンドポイント（認証前でもアクセス可能）
 app.get('/api/auth/check-auth', (req, res) => {
@@ -205,6 +206,7 @@ app.use('/api/trial-visits', requireAuth, requireRole(['staff', 'admin']), trial
 app.use('/api/line', requireAuth, lineRouter);
 app.use('/api/excel', requireAuth, requireRole(['admin']), excelExportRouter);
 app.use('/api/holidays', holidaysRouter);
+app.use('/api/sign', signRouter);
 
 // サーバー日付取得エンドポイント（JST統一モジュール使用）
 app.get('/api/server-date', requireAuth, (req, res) => {
@@ -218,7 +220,11 @@ app.get('/api/server-date', requireAuth, (req, res) => {
 // SPAのためのフォールバック
 app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api/')) {
-        res.sendFile(path.join(__dirname, 'public', 'index.html'));
+        if (req.path.startsWith('/sign')) {
+            res.sendFile(path.join(__dirname, 'public', 'sign.html'));
+        } else {
+            res.sendFile(path.join(__dirname, 'public', 'index.html'));
+        }
     } else {
         next();
     }

@@ -386,18 +386,27 @@ export class AttendanceTable {
     
     if (record.report_id) {
       status += '<span class="badge bg-success me-1">日報</span>';
-      
+
       if (record.comment_id || record.comment) {
-        status += '<span class="badge bg-info">コメント済</span>';
+        status += '<span class="badge bg-info me-1">コメント済</span>';
       } else {
-        status += '<span class="badge bg-warning">コメント未</span>';
+        status += '<span class="badge bg-warning me-1">コメント未</span>';
       }
     } else if (record.clock_out) {
-      status = '<span class="badge bg-danger">日報未提出</span>';
+      status = '<span class="badge bg-danger me-1">日報未提出</span>';
     } else {
       status = '<span class="text-muted">-</span>';
     }
-    
+
+    // 署名状態
+    if (record.clock_out) {
+      if (record.has_signature) {
+        status += '<span class="badge bg-success"><i class="fas fa-pen-nib"></i> 署名済</span>';
+      } else {
+        status += '<span class="badge bg-secondary"><i class="fas fa-pen-nib"></i> 未署名</span>';
+      }
+    }
+
     return status;
   }
 
@@ -417,6 +426,19 @@ export class AttendanceTable {
                 data-date="${date}"
                 title="日報詳細・コメント">
           <i class="fas fa-file-alt"></i>
+        </button>
+      `);
+    }
+
+    // 署名プレビューボタン（利用者で署名済みの場合）
+    if (record.user_role === 'user' && record.has_signature) {
+      buttons.push(`
+        <button class="btn btn-sm btn-outline-success btn-show-signature"
+                data-user-id="${record.user_id}"
+                data-user-name="${record.user_name}"
+                data-date="${date}"
+                title="署名確認">
+          <i class="fas fa-pen-nib"></i>
         </button>
       `);
     }

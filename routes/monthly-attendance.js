@@ -137,10 +137,21 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         }
       }
 
+      // 署名状況取得（利用者の場合）
+      const signedDates = new Set();
+      if (targetUser.role === 'user') {
+        const sigs = await dbAll(
+          'SELECT date FROM signatures WHERE user_id = ? AND date BETWEEN ? AND ?',
+          [userId, startDate, endDate]
+        );
+        sigs.forEach(s => signedDates.add(s.date));
+      }
+
       records.forEach(r => {
         r.has_pending_correction = pendingByRecordId.has(r.id) || pendingByUserDate.has(`${r.user_id}_${r.date}`);
         if (!_hasStaffReportContent(r)) r.staff_report_id = null;
         r.has_service_entry = serviceEntryDates.has(r.date);
+        r.has_signature = signedDates.has(r.date);
         delete r.sdr_work_report;
         delete r.sdr_communication;
       });

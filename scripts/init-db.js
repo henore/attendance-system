@@ -185,7 +185,21 @@ db.serialize(() => {
         )
     `);
 
+    // 電子署名テーブル
+    db.run(`
+        CREATE TABLE IF NOT EXISTS signatures (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            date DATE NOT NULL,
+            signature_data TEXT NOT NULL,
+            confirmed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            UNIQUE(user_id, date)
+        )
+    `);
+
     // インデックス作成
+    db.run(`CREATE INDEX IF NOT EXISTS idx_signatures_user_date ON signatures(user_id, date)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_attendance_user_date ON attendance(user_id, date)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_daily_reports_user_date ON daily_reports(user_id, date)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_staff_comments_user_date ON staff_comments(user_id, date)`);

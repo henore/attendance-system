@@ -234,6 +234,12 @@ export default class SharedMonthlyReport {
                 const btn = e.target.closest('.btn-edit-attendance');
                 this.editHandler.editAttendance(btn.dataset);
             }
+
+            // 署名プレビューボタン
+            if (e.target.closest('.btn-show-signature')) {
+                const btn = e.target.closest('.btn-show-signature');
+                this.showSignaturePreview(btn.dataset.userId, btn.dataset.userName, btn.dataset.date);
+            }
         });
 
         // 管理者画面：日付ダブルクリックで操作モーダルを開く
@@ -755,6 +761,51 @@ export default class SharedMonthlyReport {
         </div>`;
     }
 
+
+    async showSignaturePreview(userId, userName, date) {
+        try {
+            const res = await fetch(`/api/sign/signature/${userId}/${date}`);
+            const data = await res.json();
+            if (!data.success) {
+                this.app.showNotification('署名データの取得に失敗しました', 'warning');
+                return;
+            }
+
+            const dateObj = new Date(date + 'T00:00:00');
+            const dateStr = `${dateObj.getFullYear()}年${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+
+            const modalHtml = `
+                <div class="modal fade" id="signaturePreviewModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h6 class="modal-title"><i class="fas fa-pen-nib"></i> ${userName} - ${dateStr} 署名</h6>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="${data.signature.signature_data}" alt="署名" style="max-width:100%;border:1px solid #dee2e6;border-radius:8px;">
+                                <div class="text-muted mt-2" style="font-size:0.85rem;">
+                                    <i class="fas fa-clock"></i> 署名日時: ${new Date(data.signature.confirmed_at).toLocaleString('ja-JP')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const existing = document.getElementById('signaturePreviewModal');
+            if (existing) existing.remove();
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('signaturePreviewModal'));
+            modal.show();
+            document.getElementById('signaturePreviewModal').addEventListener('hidden.bs.modal', () => {
+                document.getElementById('signaturePreviewModal')?.remove();
+            });
+        } catch (error) {
+            console.error('署名プレビューエラー:', error);
+            this.app.showNotification('署名データの取得に失敗しました', 'danger');
+        }
+    }
 
     clearReport() {
         const displayContainer = this.container.querySelector('#monthlyReportDisplay');

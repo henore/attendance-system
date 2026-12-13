@@ -1,0 +1,388 @@
+/* サービス提供記録 本人確認 スタイル */
+
+body {
+  background-color: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ログイン画面 */
+.sign-login-container {
+  max-width: 400px;
+  margin: 0 auto;
+  padding-top: 10vh;
+}
+
+.sign-login-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+}
+
+.sign-login-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+/* 確認画面 */
+.sign-confirm-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.sign-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.sign-header h4 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.sign-header .sign-date {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin-top: 0.3rem;
+}
+
+.sign-header .sign-user-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+.sign-record-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.sign-record-card h6 {
+  font-weight: 700;
+  color: #495057;
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 0.4rem;
+}
+
+.sign-record-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.sign-record-row:last-child {
+  border-bottom: none;
+}
+
+.sign-record-label {
+  color: #6c757d;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  min-width: 100px;
+}
+
+.sign-record-value {
+  font-weight: 600;
+  color: #212529;
+  text-align: right;
+  font-size: 0.95rem;
+}
+
+.sign-content-text {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 0.8rem;
+  font-size: 0.9rem;
+  color: #495057;
+  line-height: 1.6;
+  min-height: 2.5rem;
+  white-space: pre-wrap;
+}
+
+.sign-no-data {
+  color: #adb5bd;
+  font-style: italic;
+}
+
+.sign-buttons {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.sign-buttons .btn {
+  flex: 1;
+  padding: 0.8rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 10px;
+}
+
+.btn-confirm {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+}
+
+.btn-confirm:hover {
+  opacity: 0.9;
+  color: #fff;
+}
+
+.btn-confirm:disabled {
+  opacity: 0.5;
+}
+
+.btn-error-report {
+  background: #fff;
+  color: #dc3545;
+  border: 2px solid #dc3545;
+}
+
+.btn-error-report:hover {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* 署名済みバッジ */
+.sign-already-signed {
+  background: #d4edda;
+  border: 2px solid #28a745;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.sign-already-signed i {
+  color: #28a745;
+  font-size: 1.5rem;
+}
+
+/* 当月カレンダー */
+.sign-calendar-section {
+  margin-top: 1.5rem;
+}
+
+.sign-calendar-toggle {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  padding: 0.8rem 1.2rem;
+  width: 100%;
+  font-weight: 600;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.sign-calendar-body {
+  background: #fff;
+  border-radius: 0 0 10px 10px;
+  border: 1px solid #dee2e6;
+  border-top: none;
+  padding: 1rem;
+}
+
+.sign-cal-table {
+  width: 100%;
+  text-align: center;
+}
+
+.sign-cal-table th {
+  font-size: 0.8rem;
+  color: #6c757d;
+  padding: 0.3rem;
+  font-weight: 600;
+}
+
+.sign-cal-table td {
+  padding: 0.3rem;
+  cursor: pointer;
+}
+
+.sign-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.sign-cal-day:hover {
+  background: #e9ecef;
+}
+
+.sign-cal-day.today {
+  font-weight: 700;
+  border: 2px solid #667eea;
+}
+
+.sign-cal-day.signed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.sign-cal-day.unsigned {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.sign-cal-day.selected {
+  background: #667eea;
+  color: #fff;
+}
+
+.sign-cal-day.no-attendance {
+  color: #ccc;
+  cursor: default;
+}
+
+.sign-cal-day.no-attendance:hover {
+  background: transparent;
+}
+
+.sign-cal-day.sunday {
+  color: #dc3545;
+}
+
+.sign-cal-day.saturday {
+  color: #0d6efd;
+}
+
+.sign-cal-day.signed.sunday,
+.sign-cal-day.signed.saturday {
+  color: #155724;
+}
+
+/* 署名画面 */
+.sign-pad-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.sign-pad-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 1.5rem;
+}
+
+.sign-pad-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.sign-canvas-wrapper {
+  border: 2px solid #dee2e6;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  touch-action: none;
+  position: relative;
+}
+
+.sign-canvas-wrapper canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+}
+
+.sign-canvas-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ccc;
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+
+.sign-pad-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.sign-pad-actions .btn {
+  flex: 1;
+  padding: 0.8rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 10px;
+}
+
+.btn-clear-sign {
+  background: #f8f9fa;
+  color: #495057;
+  border: 1px solid #dee2e6;
+}
+
+/* 完了画面 */
+.sign-complete-container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding-top: 15vh;
+  text-align: center;
+}
+
+.sign-complete-icon {
+  font-size: 4rem;
+  color: #28a745;
+  margin-bottom: 1rem;
+}
+
+.sign-complete-message {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 1rem;
+}
+
+.sign-complete-countdown {
+  font-size: 0.95rem;
+  color: #6c757d;
+}
+
+/* ログアウトボタン */
+.sign-logout-btn {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 100;
+}
+
+/* 通知 */
+.sign-notification {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  min-width: 280px;
+  text-align: center;
+}
