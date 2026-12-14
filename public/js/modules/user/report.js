@@ -289,7 +289,7 @@ export class UserReportHandler {
           </div>
           <div class="col-md-6 mb-3 d-flex align-items-end">
             <button type="submit" class="btn btn-primary w-100" id="submitReportBtn">
-              <i class="fas fa-save"></i> 日報提出
+              <i class="fas fa-paper-plane"></i> 日報送信
             </button>
           </div>
         </div>
@@ -369,12 +369,15 @@ export class UserReportHandler {
       if (this.onReportSubmit) {
         this.onReportSubmit();
       }
-      
+
       // フォームを再読み込み
       const container = document.getElementById('reportFormContainer');
       if (container) {
         await this.loadForm(container, this.currentAttendance);
       }
+
+      // 署名案内モーダル表示
+      this.showSignGuideModal();
       
     } catch (error) {
       console.error('[日報提出] エラー:', error);
@@ -383,6 +386,54 @@ export class UserReportHandler {
         'danger'
       );
     }
+  }
+
+  /**
+   * 署名案内モーダル表示
+   */
+  showSignGuideModal() {
+    const existing = document.getElementById('signGuideModal');
+    if (existing) existing.remove();
+
+    const modalHtml = `
+      <div class="modal fade" id="signGuideModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+              <h6 class="modal-title"><i class="fas fa-check-circle"></i> 日報送信完了</h6>
+            </div>
+            <div class="modal-body text-center py-4">
+              <p class="mb-3" style="font-size:1.1rem;">お疲れさまでした。</p>
+              <p class="text-muted">署名フォームを確認後、サインをして退室してください</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+              <button type="button" class="btn btn-secondary" id="signGuideLogoutBtn">
+                <i class="fas fa-sign-out-alt"></i> ログアウト
+              </button>
+              <button type="button" class="btn btn-primary" id="signGuideSignBtn">
+                <i class="fas fa-pen-nib"></i> 署名フォームへ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('signGuideModal'));
+    modal.show();
+
+    document.getElementById('signGuideLogoutBtn').addEventListener('click', async () => {
+      modal.hide();
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) { /* ignore */ }
+      window.location.href = '/';
+    });
+
+    document.getElementById('signGuideSignBtn').addEventListener('click', () => {
+      modal.hide();
+      window.location.href = '/sign';
+    });
   }
 
   /**

@@ -439,17 +439,17 @@ export default class UserModule extends BaseModule {
 
     // 確認モーダルを表示
     const confirmed = await this.confirmationModal.show({
-      title: '退勤確認',
-      message: '退勤時刻は以下になります。退勤しますか？',
+      title: '日報記入確認',
+      message: '退勤時刻は以下になります。退勤して日報を記入しますか？',
       time: scheduledTime,
       confirmText: 'はい',
       cancelText: 'いいえ',
-      icon: 'fa-sign-out-alt'
+      icon: 'fa-file-alt'
     });
 
     // いいえの場合は処理を中断
     if (!confirmed) {
-      this.app.showNotification('退勤をキャンセルしました', 'info');
+      this.app.showNotification('キャンセルしました', 'info');
       return;
     }
 
@@ -472,7 +472,7 @@ export default class UserModule extends BaseModule {
       // 退勤時はログアウトボタンを非表示（日報提出後に表示）
       this.app.hideLogoutButtonForUser();
 
-      this.app.showNotification('退勤しました。日報の入力をお願いします。', 'info');
+      this.app.showNotification('日報の入力をお願いします。', 'info');
     }
   }
 

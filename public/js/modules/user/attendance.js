@@ -195,7 +195,7 @@ export class UserAttendanceHandler extends AttendanceHandler {
           <i class="fas fa-play-circle"></i> 出勤中（${currentAttendance.clock_in}〜）
         </p>
         <button class="btn btn-clock btn-clock-out" id="userClockOutBtn">
-          <i class="fas fa-clock"></i> 退勤
+          <i class="fas fa-file-alt"></i> 日報記入
         </button>
       `;
       
