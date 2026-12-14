@@ -431,8 +431,8 @@ export class UserReportHandler {
     });
 
     document.getElementById('signGuideSignBtn').addEventListener('click', () => {
+      window.open('/sign', '_blank');
       modal.hide();
-      window.location.href = '/sign';
     });
   }
 
