@@ -440,7 +440,7 @@ export default class UserModule extends BaseModule {
     // 確認モーダルを表示
     const confirmed = await this.confirmationModal.show({
       title: '日報記入確認',
-      message: '退勤時刻は以下になります。退勤して日報を記入しますか？',
+      message: '退勤時刻は以下になります。日報を記入して退勤しますか？',
       time: scheduledTime,
       confirmText: 'はい',
       cancelText: 'いいえ',
