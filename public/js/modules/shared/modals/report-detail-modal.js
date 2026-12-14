@@ -202,7 +202,8 @@ export class ReportDetailModal {
         serviceEntry: response.serviceEntry || null,
         serviceEntryTaken: response.serviceEntryTaken || null,
         serviceEntryTakenEntry: response.serviceEntryTakenEntry || null,
-        serviceEntryLimitReached: response.serviceEntryLimitReached || false
+        serviceEntryLimitReached: response.serviceEntryLimitReached || false,
+        signatureData: response.signatureData || null
       };
 
       // コメントのタイムスタンプを保存（競合検知用）
@@ -885,7 +886,8 @@ export class ReportDetailModal {
               attendance: this.currentData.attendance,
               breakRecord: this.currentData.breakRecord,
               date: this.currentData.date,
-              serviceEntry: serviceEntryForImage
+              serviceEntry: serviceEntryForImage,
+              signatureData: this.currentData.signatureData
             },
             this.currentData.user,
             commentData
@@ -949,7 +951,8 @@ export class ReportDetailModal {
           attendance: this.currentData.attendance,
           breakRecord: this.currentData.breakRecord,
           date: this.currentData.date,
-          serviceEntry: serviceEntryForImage
+          serviceEntry: serviceEntryForImage,
+          signatureData: this.currentData.signatureData
         },
         this.currentData.user,
         commentData

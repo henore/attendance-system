@@ -635,7 +635,8 @@ function normalizeReportData(reportData, userData, commentData, date) {
       staff_name: commentData.staff_name,
       created_at: commentData.created_at
     } : null,
-    serviceEntry: reportData.serviceEntry || null
+    serviceEntry: reportData.serviceEntry || null,
+    signatureData: reportData.signatureData || null
   };
 }
 

@@ -84,11 +84,31 @@ function drawRoundedRect(doc, x, y, w, h, r, fillColor) {
   doc.roundedRect(x, y, w, h, r).fill(fillColor);
 }
 
-// 印鑑ボックス描画（A4対応・小型化）
-function drawStampBox(doc, cardX, cardY, cardW, cardH, pad) {
+// 印鑑ボックス描画（A4対応・小型化）+ 署名画像
+function drawStampBox(doc, cardX, cardY, cardW, cardH, pad, signatureData) {
   const boxSize = 45;
   const boxX = cardX + cardW - pad - boxSize;
   const boxY = cardY + cardH - pad - boxSize - 10;
+
+  // 署名画像（印鑑ボックスの左に配置）
+  if (signatureData) {
+    try {
+      const sigW = 120;
+      const sigH = 40;
+      const sigX = boxX - sigW - 10;
+      const sigY = boxY + 5;
+      doc.fontSize(6).fillColor(COLORS.textMuted);
+      doc.text('本人署名', sigX, sigY - 10, { width: sigW, align: 'center' });
+      const imgBuf = Buffer.from(signatureData.replace(/^data:image\/\w+;base64,/, ''), 'base64');
+      doc.image(imgBuf, sigX, sigY, { width: sigW, height: sigH, fit: [sigW, sigH] });
+      doc.save();
+      doc.roundedRect(sigX - 2, sigY - 1, sigW + 4, sigH + 2, 2)
+        .lineWidth(0.5).strokeColor(COLORS.border).stroke();
+      doc.restore();
+    } catch (e) {
+      console.error('署名画像描画エラー:', e.message);
+    }
+  }
 
   doc.fontSize(6).fillColor(COLORS.textMuted);
   doc.text('確認印', boxX, boxY, { width: boxSize, align: 'center' });
@@ -469,8 +489,8 @@ function generateUserReportPDF(data) {
         }
       }
 
-      // 印鑑ボックス（右下固定）
-      drawStampBox(doc, cardX, cardY, cardW, cardH, pad);
+      // 印鑑ボックス（右下固定）+ 署名画像
+      drawStampBox(doc, cardX, cardY, cardW, cardH, pad, data.signatureData);
 
       doc.end();
     } catch (err) {

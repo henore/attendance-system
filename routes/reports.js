@@ -119,6 +119,16 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         serviceEntryLimitReached = !hasContent && myEntryCount >= MAX_USERS_PER_STAFF;
       }
 
+      // 署名データ取得（利用者の場合）
+      let signatureData = null;
+      if (user && user.role === 'user') {
+        const sig = await dbGet(
+          'SELECT signature_data FROM signatures WHERE user_id = ? AND date = ?',
+          [userId, date]
+        );
+        if (sig) signatureData = sig.signature_data;
+      }
+
       res.json({
         success: true,
         user,
@@ -130,7 +140,8 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         serviceEntry,
         serviceEntryTaken,
         serviceEntryTakenEntry,
-        serviceEntryLimitReached
+        serviceEntryLimitReached,
+        signatureData
       });
     } catch (error) {
       console.error('日報詳細取得エラー:', error);
