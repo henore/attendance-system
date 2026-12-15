@@ -172,9 +172,10 @@ module.exports = (dbGet, dbAll, dbRun) => {
         return res.status(409).json({ success: false, error: 'この日は既に署名済みです' });
       }
 
+      const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).replace(' ', 'T').slice(0, 19).replace('T', ' ');
       await dbRun(
-        'INSERT INTO signatures (user_id, date, signature_data) VALUES (?, ?, ?)',
-        [userId, date, signatureData]
+        'INSERT INTO signatures (user_id, date, signature_data, confirmed_at) VALUES (?, ?, ?, ?)',
+        [userId, date, signatureData, now]
       );
 
       console.log(`[署名完了] ${req.session.signUser.name} - ${date}`);
