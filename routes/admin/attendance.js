@@ -767,6 +767,12 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
                     [attendance.user_id, attendance.date]
                 );
 
+                // 関連する署名記録を削除
+                await dbRun(
+                    'DELETE FROM signatures WHERE user_id = ? AND date = ?',
+                    [attendance.user_id, attendance.date]
+                );
+
                 // 出勤記録を削除
                 await dbRun('DELETE FROM attendance WHERE id = ?', [recordId]);
 

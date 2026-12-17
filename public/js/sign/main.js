@@ -7,7 +7,9 @@ const API = {
   TODAY: '/api/sign/today',
   DATA: (date) => `/api/sign/data/${date}`,
   MONTHLY_STATUS: '/api/sign/monthly-status',
-  SAVE: '/api/sign/save'
+  SAVE: '/api/sign/save',
+  MASTER_RANDOM: '/api/sign/master-random',
+  MASTER_COUNT: '/api/sign/master-count'
 };
 
 class SignApp {
@@ -433,6 +435,24 @@ class SignApp {
     canvas.addEventListener('touchstart', start, { passive: false });
     canvas.addEventListener('touchmove', draw, { passive: false });
     canvas.addEventListener('touchend', end);
+
+    // ダブルクリックでマスター署名を自動入力
+    canvas.addEventListener('dblclick', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch(API.MASTER_RANDOM);
+        const data = await res.json();
+        if (!data.success) return;
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          hasDrawn = true;
+          hint.style.display = 'none';
+        };
+        img.src = data.imageData;
+      } catch { /* 無視 */ }
+    });
 
     this.signaturePad = { canvas, ctx, hasDrawn: () => hasDrawn, reset: () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);

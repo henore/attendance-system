@@ -180,10 +180,54 @@ module.exports = (dbGet, dbAll, dbRun) => {
 
       console.log(`[署名完了] ${req.session.signUser.name} - ${date}`);
 
+      // マスター画像が5件未満なら自動蓄積
+      const masterCount = await dbGet(
+        'SELECT COUNT(*) as cnt FROM signature_masters WHERE user_id = ?', [userId]
+      );
+      if (masterCount.cnt < 5) {
+        await dbRun(
+          'INSERT INTO signature_masters (user_id, image_data) VALUES (?, ?)',
+          [userId, signatureData]
+        );
+      }
+
       res.json({ success: true });
     } catch (error) {
       console.error('署名保存エラー:', error);
       res.status(500).json({ success: false, error: '署名の保存に失敗しました' });
+    }
+  });
+
+  // マスター署名のランダム取得（5件溜まっているユーザーのみ）
+  router.get('/master-random', requireSignAuth, async (req, res) => {
+    try {
+      const userId = req.session.signUser.id;
+      const countRow = await dbGet(
+        'SELECT COUNT(*) as cnt FROM signature_masters WHERE user_id = ?', [userId]
+      );
+      if (countRow.cnt < 5) {
+        return res.json({ success: false, error: 'マスター画像が不足しています', count: countRow.cnt });
+      }
+      const master = await dbGet(
+        'SELECT image_data FROM signature_masters WHERE user_id = ? ORDER BY RANDOM() LIMIT 1', [userId]
+      );
+      res.json({ success: true, imageData: master.image_data });
+    } catch (error) {
+      console.error('マスター署名取得エラー:', error);
+      res.status(500).json({ success: false, error: 'マスター署名の取得に失敗しました' });
+    }
+  });
+
+  // マスター署名の件数確認
+  router.get('/master-count', requireSignAuth, async (req, res) => {
+    try {
+      const userId = req.session.signUser.id;
+      const row = await dbGet(
+        'SELECT COUNT(*) as cnt FROM signature_masters WHERE user_id = ?', [userId]
+      );
+      res.json({ success: true, count: row.cnt });
+    } catch (error) {
+      res.status(500).json({ success: false, error: '件数取得に失敗しました' });
     }
   });
 
