@@ -397,21 +397,21 @@ export class UserReportHandler {
 
     const modalHtml = `
       <div class="modal fade" id="signGuideModal" tabindex="-1" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:520px;">
           <div class="modal-content">
             <div class="modal-header bg-primary text-white">
               <h6 class="modal-title"><i class="fas fa-check-circle"></i> 日報送信完了</h6>
             </div>
             <div class="modal-body text-center py-4">
-              <p class="mb-3" style="font-size:1.1rem;">お疲れさまでした。</p>
+              <p class="mb-3" style="font-size:1.25rem;">お疲れさまでした。</p>
               <p class="text-muted">署名フォームを確認後、サインをして退室してください</p>
             </div>
             <div class="modal-footer justify-content-center">
               <button type="button" class="btn btn-secondary" id="signGuideLogoutBtn">
-                <i class="fas fa-sign-out-alt"></i> ログアウト
+                <i class="fas fa-sign-out-alt"></i> このままログアウト
               </button>
               <button type="button" class="btn btn-primary" id="signGuideSignBtn">
-                <i class="fas fa-pen-nib"></i> 署名フォームへ
+                <i class="fas fa-pen-nib"></i> ログアウトして署名フォームへ
               </button>
             </div>
           </div>
@@ -430,9 +430,13 @@ export class UserReportHandler {
       window.location.href = '/';
     });
 
-    document.getElementById('signGuideSignBtn').addEventListener('click', () => {
+    document.getElementById('signGuideSignBtn').addEventListener('click', async () => {
       window.open('/sign', '_blank');
       modal.hide();
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) { /* ignore */ }
+      window.location.href = '/';
     });
   }
 
