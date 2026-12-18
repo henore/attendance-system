@@ -598,6 +598,27 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
                         );
 
                     }
+
+                    // 署名の自動挿入（マスター画像が5件あるユーザーのみ）
+                    const existingSig = await dbGet(
+                        'SELECT id FROM signatures WHERE user_id = ? AND date = ?',
+                        [userId, date]
+                    );
+                    if (!existingSig) {
+                        const masterCount = await dbGet(
+                            'SELECT COUNT(*) as cnt FROM signature_masters WHERE user_id = ?', [userId]
+                        );
+                        if (masterCount.cnt >= 5) {
+                            const master = await dbGet(
+                                'SELECT image_data FROM signature_masters WHERE user_id = ? ORDER BY RANDOM() LIMIT 1', [userId]
+                            );
+                            const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).replace(' ', 'T').slice(0, 19).replace('T', ' ');
+                            await dbRun(
+                                'INSERT INTO signatures (user_id, date, signature_data, confirmed_at) VALUES (?, ?, ?, ?)',
+                                [userId, date, master.image_data, now]
+                            );
+                        }
+                    }
                 }
 
                 // スタッフの出勤記録新規作成は監査ログに記録
