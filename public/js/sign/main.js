@@ -59,11 +59,8 @@ class SignApp {
             <h3><i class="fas fa-file-signature"></i> サービス提供記録 本人確認</h3>
           </div>
           <div class="card-body">
-            <div class="login-clock-display text-center mb-4">
-              <div id="signClock" class="display-4 text-primary">
-                <i class="far fa-clock"></i> --:--:--
-              </div>
-              <div id="signDate" class="h5 text-muted mt-2">
+            <div class="text-center mb-4">
+              <div id="signDate" class="display-4 text-primary">
                 ----年--月--日（-）
               </div>
             </div>
@@ -122,28 +119,15 @@ class SignApp {
   }
 
   startLoginClock() {
-    if (this.clockInterval) clearInterval(this.clockInterval);
-    const update = () => {
-      const now = new Date();
-      const clock = document.getElementById('signClock');
-      const dateEl = document.getElementById('signDate');
-      if (clock) {
-        clock.innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleTimeString('ja-JP')}`;
-      }
-      if (dateEl) {
-        const days = ['日', '月', '火', '水', '木', '金', '土'];
-        dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
-      }
-    };
-    update();
-    this.clockInterval = setInterval(update, 1000);
+    const now = new Date();
+    const dateEl = document.getElementById('signDate');
+    if (dateEl) {
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
+    }
   }
 
   stopLoginClock() {
-    if (this.clockInterval) {
-      clearInterval(this.clockInterval);
-      this.clockInterval = null;
-    }
     this.stopSSE();
   }
 
