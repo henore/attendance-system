@@ -56,7 +56,7 @@ class SignApp {
       <div class="login-container">
         <div class="card login-card">
           <div class="card-header bg-primary text-white text-center">
-            <h3><i class="fas fa-file-signature"></i> サービス提供記録 本人確認</h3>
+            <h3><i class="fas fa-file-signature"></i> サービス提供記録署名 本人確認</h3>
           </div>
           <div class="card-body">
             <div class="text-center mb-4">
@@ -67,7 +67,7 @@ class SignApp {
             <hr class="my-4">
             <form id="signLoginForm">
               <div class="mb-3">
-                <label for="signUsername" class="form-label">名前を選択</label>
+                <label for="signUsername" class="form-label">IDを選択</label>
                 <select class="form-select" id="signUsername" required>
                   ${options}
                 </select>
@@ -215,7 +215,7 @@ class SignApp {
 
       <div class="sign-confirm-container">
         <div class="sign-header">
-          <h4><i class="fas fa-clipboard-check"></i> サービス提供記録本人確認</h4>
+          <h4><i class="fas fa-clipboard-check"></i> サービス提供記録署名 本人確認</h4>
           <div class="sign-date">${dateStr}</div>
           <div class="sign-user-name">${data.userName}</div>
         </div>
