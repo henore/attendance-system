@@ -189,6 +189,18 @@ class SignApp {
             <i class="fas fa-check-circle"></i>
             <div class="mt-1 fw-bold">この日は署名済みです</div>
           </div>
+          ${data.signatureData ? `
+            <div class="sign-record-card text-center">
+              <h6><i class="fas fa-pen-nib"></i> 本人署名</h6>
+              <img src="${data.signatureData}" alt="署名" style="max-width:100%;max-height:200px;border:1px solid #dee2e6;border-radius:8px;">
+              ${data.signedAt ? `<div class="text-muted mt-2" style="font-size:0.8rem;"><i class="fas fa-clock"></i> 署名日時: ${new Date(data.signedAt).toLocaleString('ja-JP')}</div>` : ''}
+            </div>
+          ` : ''}
+          <div class="text-center mt-3">
+            <button class="btn btn-secondary" id="signedLogoutBtn">
+              <i class="fas fa-sign-out-alt"></i> ログアウト
+            </button>
+          </div>
         ` : ''}
 
         ${!hasAttendance ? `
@@ -263,6 +275,9 @@ class SignApp {
 
     const errorBtn = document.getElementById('signErrorBtn');
     if (errorBtn) errorBtn.addEventListener('click', () => this.handleErrorReport());
+
+    const signedLogoutBtn = document.getElementById('signedLogoutBtn');
+    if (signedLogoutBtn) signedLogoutBtn.addEventListener('click', () => this.handleLogout());
 
     document.getElementById('calendarToggle').addEventListener('click', () => {
       const body = document.getElementById('calendarBody');
@@ -360,7 +375,7 @@ class SignApp {
               <i class="fas fa-arrow-left"></i> 記録確認に戻る
             </button>
             <button class="btn btn-primary" id="completeSignBtn">
-              <i class="fas fa-check-circle"></i> 署名を完了する
+              <i class="fas fa-check-circle"></i> 署名をしてログアウト
             </button>
           </div>
         </div>
@@ -471,6 +486,8 @@ class SignApp {
       return;
     }
 
+    if (!confirm('署名を保存してログアウトしますか？')) return;
+
     const signatureData = this.signaturePad.canvas.toDataURL('image/png');
 
     try {
@@ -482,46 +499,13 @@ class SignApp {
       const result = await res.json();
 
       if (result.success) {
-        this.showCompleteScreen();
+        this.handleLogout();
       } else {
         this.showNotification(result.error || '署名の保存に失敗しました', 'danger');
       }
     } catch {
       this.showNotification('署名の保存に失敗しました', 'danger');
     }
-  }
-
-  // 完了画面
-  showCompleteScreen() {
-    // 戻るボタン無効化
-    history.pushState(null, '', '/sign');
-    window.addEventListener('popstate', () => {
-      history.pushState(null, '', '/sign');
-    });
-
-    let countdown = 15;
-
-    this.app.innerHTML = `
-      <div class="sign-complete-container">
-        <div class="sign-complete-icon">
-          <i class="fas fa-check-circle"></i>
-        </div>
-        <div class="sign-complete-message">署名が完了しました</div>
-        <div class="sign-complete-countdown">
-          <span id="countdownNum">${countdown}</span>秒後に自動ログアウトします
-        </div>
-      </div>
-    `;
-
-    const timer = setInterval(() => {
-      countdown--;
-      const el = document.getElementById('countdownNum');
-      if (el) el.textContent = countdown;
-      if (countdown <= 0) {
-        clearInterval(timer);
-        this.handleLogout();
-      }
-    }, 1000);
   }
 
   async handleLogout() {

@@ -1,5 +1,85 @@
 /* サービス提供記録 本人確認 スタイル
-   既存のvariables.css / common.css と統一 */
+   署名ページ専用カラー（通常画面と区別するためオレンジ系） */
+
+/* 署名ページ専用カラー変数 */
+:root {
+  --sign-primary: #e67e22;
+  --sign-primary-dark: #d35400;
+  --sign-primary-light: #fdebd0;
+  --sign-primary-bg: #fdf2e9;
+}
+
+/* 署名ページ全体の背景 */
+body {
+  background: var(--sign-primary-bg) !important;
+}
+
+/* ログイン画面のヘッダー・ボタン上書き */
+.login-container .card-header.bg-primary,
+.login-card .card-header.bg-primary {
+  background-color: var(--sign-primary) !important;
+}
+
+.login-container .btn-primary,
+.login-card .btn-primary {
+  background-color: var(--sign-primary);
+  border-color: var(--sign-primary);
+}
+
+.login-container .btn-primary:hover,
+.login-card .btn-primary:hover {
+  background-color: var(--sign-primary-dark);
+  border-color: var(--sign-primary-dark);
+}
+
+.login-container .text-primary,
+.login-card .text-primary {
+  color: var(--sign-primary) !important;
+}
+
+.login-container .spinner-border.text-primary {
+  color: var(--sign-primary) !important;
+}
+
+/* 署名ページ全体のBootstrapクラス上書き */
+#sign-app .btn-primary {
+  background-color: var(--sign-primary);
+  border-color: var(--sign-primary);
+}
+
+#sign-app .btn-primary:hover,
+#sign-app .btn-primary:focus {
+  background-color: var(--sign-primary-dark);
+  border-color: var(--sign-primary-dark);
+}
+
+#sign-app .btn-primary:disabled {
+  background-color: var(--sign-primary);
+  border-color: var(--sign-primary);
+  opacity: 0.65;
+}
+
+#sign-app .btn-outline-primary {
+  color: var(--sign-primary);
+  border-color: var(--sign-primary);
+}
+
+#sign-app .btn-outline-primary:hover {
+  background-color: var(--sign-primary);
+  color: #fff;
+}
+
+#sign-app .bg-primary {
+  background-color: var(--sign-primary) !important;
+}
+
+#sign-app .text-primary {
+  color: var(--sign-primary) !important;
+}
+
+#sign-app .spinner-border.text-primary {
+  color: var(--sign-primary) !important;
+}
 
 /* 確認画面 */
 .sign-confirm-container {
@@ -9,7 +89,7 @@
 }
 
 .sign-header {
-  background: var(--primary-color);
+  background: var(--sign-primary);
   color: #fff;
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-lg);
@@ -195,7 +275,7 @@
 
 .sign-cal-day.today {
   font-weight: 700;
-  border: 2px solid var(--primary-color);
+  border: 2px solid var(--sign-primary);
 }
 
 .sign-cal-day.signed {
@@ -209,7 +289,7 @@
 }
 
 .sign-cal-day.selected {
-  background: var(--primary-color);
+  background: var(--sign-primary);
   color: #fff;
 }
 
@@ -227,7 +307,7 @@
 }
 
 .sign-cal-day.saturday {
-  color: var(--primary-color);
+  color: var(--sign-primary);
 }
 
 .sign-cal-day.signed.sunday,

@@ -344,9 +344,9 @@ async function getConfirmationData(userId, date, dbGet, dbAll) {
     } catch { /* 旧形式は無視 */ }
   }
 
-  // 署名済みかチェック
+  // 署名済みかチェック（画像も取得）
   const signature = await dbGet(
-    'SELECT id FROM signatures WHERE user_id = ? AND date = ?',
+    'SELECT signature_data, confirmed_at FROM signatures WHERE user_id = ? AND date = ?',
     [userId, date]
   );
 
@@ -362,7 +362,9 @@ async function getConfirmationData(userId, date, dbGet, dbAll) {
     } : null,
     workContent: report ? report.work_content : '',
     supportContent,
-    isSigned: !!signature
+    isSigned: !!signature,
+    signatureData: signature ? signature.signature_data : null,
+    signedAt: signature ? signature.confirmed_at : null
   };
 }
 
