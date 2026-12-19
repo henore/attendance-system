@@ -8,8 +8,10 @@ const API = {
   DATA: (date) => `/api/sign/data/${date}`,
   MONTHLY_STATUS: '/api/sign/monthly-status',
   SAVE: '/api/sign/save',
+  TODAY_REPORTERS: '/api/sign/today-reporters',
   MASTER_RANDOM: '/api/sign/master-random',
-  MASTER_COUNT: '/api/sign/master-count'
+  MASTER_COUNT: '/api/sign/master-count',
+  EVENTS: '/api/sign/events'
 };
 
 class SignApp {
@@ -37,7 +39,19 @@ class SignApp {
   }
 
   // ログイン画面
-  showLoginScreen() {
+  async showLoginScreen() {
+    // 当日の日報提出者リストを取得
+    let reporters = [];
+    try {
+      const res = await fetch(API.TODAY_REPORTERS);
+      const data = await res.json();
+      if (data.success) reporters = data.reporters;
+    } catch { /* 無視 */ }
+
+    const options = reporters.length > 0
+      ? `<option value="" disabled selected>選択してください</option>` + reporters.map(r => `<option value="${r.username}">${r.name}</option>`).join('')
+      : `<option value="" disabled selected>本日の日報提出者はいません</option>`;
+
     this.app.innerHTML = `
       <div class="login-container">
         <div class="card login-card">
@@ -56,14 +70,16 @@ class SignApp {
             <hr class="my-4">
             <form id="signLoginForm">
               <div class="mb-3">
-                <label for="signUsername" class="form-label">ユーザーID</label>
-                <input type="text" class="form-control" id="signUsername" autocomplete="username" required autofocus>
+                <label for="signUsername" class="form-label">名前を選択</label>
+                <select class="form-select" id="signUsername" required>
+                  ${options}
+                </select>
               </div>
               <div class="mb-3">
                 <label for="signPassword" class="form-label">パスワード</label>
                 <input type="password" class="form-control" id="signPassword" autocomplete="current-password" required>
               </div>
-              <button type="submit" class="btn btn-primary w-100">
+              <button type="submit" class="btn btn-primary w-100" ${reporters.length === 0 ? 'disabled' : ''}>
                 <i class="fas fa-sign-in-alt"></i> ログイン
               </button>
             </form>
@@ -75,6 +91,7 @@ class SignApp {
 
     document.getElementById('signLoginForm').addEventListener('submit', (e) => this.handleLogin(e));
     this.startLoginClock();
+    this.startSSE();
   }
 
   async handleLogin(e) {
@@ -127,6 +144,41 @@ class SignApp {
       clearInterval(this.clockInterval);
       this.clockInterval = null;
     }
+    this.stopSSE();
+  }
+
+  startSSE() {
+    this.stopSSE();
+    this.eventSource = new EventSource(API.EVENTS);
+    this.eventSource.onmessage = () => this.refreshReporterList();
+  }
+
+  stopSSE() {
+    if (this.eventSource) {
+      this.eventSource.close();
+      this.eventSource = null;
+    }
+  }
+
+  async refreshReporterList() {
+    const select = document.getElementById('signUsername');
+    if (!select) return;
+    const currentVal = select.value;
+    try {
+      const res = await fetch(API.TODAY_REPORTERS);
+      const data = await res.json();
+      if (!data.success) return;
+      const reporters = data.reporters;
+      const submitBtn = select.closest('form')?.querySelector('button[type="submit"]');
+      if (reporters.length === 0) {
+        select.innerHTML = '<option value="" disabled selected>本日の日報提出者はいません</option>';
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        select.innerHTML = '<option value="" disabled>選択してください</option>' +
+          reporters.map(r => `<option value="${r.username}"${r.username === currentVal ? ' selected' : ''}>${r.name}</option>`).join('');
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    } catch { /* 無視 */ }
   }
 
   // 確認画面

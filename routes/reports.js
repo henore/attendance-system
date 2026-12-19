@@ -182,6 +182,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         );
       }
 
+      req.app.locals.signEvents?.emit('sign-refresh');
       res.json({ success: true, message: 'コメントを保存しました' });
     } catch (error) {
       console.error('コメント保存エラー:', error);
@@ -515,6 +516,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         }
       }
 
+      req.app.locals.signEvents?.emit('sign-refresh');
       res.json({ success: true, message: '支援記録を保存しました' });
     } catch (error) {
       console.error('支援記録保存エラー:', error);
@@ -637,6 +639,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
         [staffId, date]
       );
 
+      req.app.locals.signEvents?.emit('sign-refresh');
       res.json({
         success: true,
         message: 'サービス提供記録を提出しました'
@@ -823,6 +826,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
 
         // 管理者操作は監査ログに記録しない
 
+        req.app.locals.signEvents?.emit('sign-refresh');
         res.json({
             success: true,
             message: '日報を更新しました'

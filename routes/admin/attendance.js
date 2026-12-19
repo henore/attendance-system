@@ -649,6 +649,7 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth, requireRole) => {
                 });
             }
 
+            req.app.locals.signEvents?.emit('sign-refresh');
             res.json({
                 success: true,
                 message: '出勤記録を正常に更新しました'

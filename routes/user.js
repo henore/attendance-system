@@ -106,11 +106,14 @@ module.exports = (dbGet, dbAll, dbRun, requireAuth) => {
                 [userId, today]
             );
             
-            res.json({ 
+            // 署名ページのプルダウン更新通知
+            req.app.locals.signEvents?.emit('sign-refresh');
+
+            res.json({
                 success: true,
                 message: '日報を提出しました'
             });
-            
+
         } catch (error) {
             console.error('日報提出エラー詳細:', error);
             res.status(500).json({ 

@@ -176,6 +176,7 @@ const trialVisitsRouter = require('./routes/trial-visits')(dbGet, dbAll, dbRun, 
 const lineRouter = require('./routes/line');
 const excelExportRouter = require('./routes/excel-export')(dbGet, dbAll, dbRun, requireAuth, requireRole);
 const holidaysRouter = require('./routes/holidays')(requireAuth);
+const { sseHandler, emitter: signEvents } = require('./utils/sign-events');
 const signRouter = require('./routes/sign')(dbGet, dbAll, dbRun);
 
 // 認証チェック用エンドポイント（認証前でもアクセス可能）
@@ -219,6 +220,8 @@ app.use('/api/line', requireAuth, lineRouter);
 app.use('/api/excel', requireAuth, requireRole(['admin']), excelExportRouter);
 app.use('/api/holidays', holidaysRouter);
 app.use('/api/sign', signRouter);
+app.get('/api/sign/events', sseHandler);
+app.locals.signEvents = signEvents;
 
 // サーバー日付取得エンドポイント（JST統一モジュール使用）
 app.get('/api/server-date', requireAuth, (req, res) => {

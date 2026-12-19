@@ -395,6 +395,9 @@ export class UserReportHandler {
     const existing = document.getElementById('signGuideModal');
     if (existing) existing.remove();
 
+    const isCommute = this.currentUser?.service_type === 'commute';
+    const logoutLabel = isCommute ? 'ログアウトしてiPadへ' : 'このままログアウト';
+
     const modalHtml = `
       <div class="modal fade" id="signGuideModal" tabindex="-1" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered" style="max-width:520px;">
@@ -408,7 +411,7 @@ export class UserReportHandler {
             </div>
             <div class="modal-footer justify-content-center">
               <button type="button" class="btn btn-secondary" id="signGuideLogoutBtn">
-                <i class="fas fa-sign-out-alt"></i> このままログアウト
+                <i class="fas fa-sign-out-alt"></i> ${logoutLabel}
               </button>
               <button type="button" class="btn btn-primary" id="signGuideSignBtn">
                 <i class="fas fa-pen-nib"></i> ログアウトして署名フォームへ

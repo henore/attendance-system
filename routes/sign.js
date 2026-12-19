@@ -72,6 +72,25 @@ module.exports = (dbGet, dbAll, dbRun) => {
     }
   });
 
+  // 当日の日報提出者リスト（ログイン画面のプルダウン用、認証不要）
+  router.get('/today-reporters', async (req, res) => {
+    try {
+      const { getCurrentDate } = require('../utils/date-time');
+      const today = getCurrentDate();
+      const reporters = await dbAll(
+        `SELECT u.username, u.name FROM daily_reports dr
+         JOIN users u ON dr.user_id = u.id
+         WHERE dr.date = ? AND u.role = 'user' AND u.is_active = 1
+         ORDER BY u.name`,
+        [today]
+      );
+      res.json({ success: true, reporters });
+    } catch (error) {
+      console.error('日報提出者リスト取得エラー:', error);
+      res.status(500).json({ success: false, error: '取得に失敗しました' });
+    }
+  });
+
   // 署名用認証ミドルウェア
   const requireSignAuth = (req, res, next) => {
     if (!req.session.signUser) {
