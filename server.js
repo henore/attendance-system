@@ -219,8 +219,8 @@ app.use('/api/trial-visits', requireAuth, requireRole(['staff', 'admin']), trial
 app.use('/api/line', requireAuth, lineRouter);
 app.use('/api/excel', requireAuth, requireRole(['admin']), excelExportRouter);
 app.use('/api/holidays', holidaysRouter);
-app.use('/api/sign', signRouter);
 app.get('/api/sign/events', sseHandler);
+app.use('/api/sign', signRouter);
 app.locals.signEvents = signEvents;
 
 // サーバー日付取得エンドポイント（JST統一モジュール使用）
