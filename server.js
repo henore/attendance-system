@@ -32,17 +32,7 @@ const db = new sqlite3.Database('./database/attendance.db', (err) => {
     }
     console.log('✅ SQLiteデータベースに接続しました');
 
-    // マイグレーション: 新テーブル・カラム追加はここで行う
-    db.run(`CREATE TABLE IF NOT EXISTS signatures (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        date DATE NOT NULL,
-        signature_data TEXT NOT NULL,
-        confirmed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id),
-        UNIQUE(user_id, date)
-    )`);
-    db.run(`CREATE INDEX IF NOT EXISTS idx_signatures_user_date ON signatures(user_id, date)`);
+    // テーブル・カラムの追加はinit-db.jsで管理（マイグレーションはscripts配下）
 });
 
 // データベースヘルパー関数

@@ -50,7 +50,7 @@ class SignApp {
     } catch { /* 無視 */ }
 
     const options = reporters.length > 0
-      ? `<option value="" disabled selected>選択してください</option>` + reporters.map(r => `<option value="${r.username}">${r.name}</option>`).join('')
+      ? `<option value="" disabled selected>選択してください</option>` + reporters.map(r => `<option value="${r.username}">${r.name}(${r.username})</option>`).join('')
       : `<option value="" disabled selected>本日の日報提出者はいません</option>`;
 
     this.app.innerHTML = `
@@ -162,7 +162,7 @@ class SignApp {
         if (submitBtn) submitBtn.disabled = true;
       } else {
         select.innerHTML = '<option value="" disabled>選択してください</option>' +
-          reporters.map(r => `<option value="${r.username}"${r.username === currentVal ? ' selected' : ''}>${r.name}</option>`).join('');
+          reporters.map(r => `<option value="${r.username}"${r.username === currentVal ? ' selected' : ''}>${r.name}(${r.username})</option>`).join('');
         if (submitBtn) submitBtn.disabled = false;
       }
     } catch { /* 無視 */ }

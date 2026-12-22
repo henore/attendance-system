@@ -49,7 +49,8 @@ db.serialize(() => {
             workweek TEXT,
             transportation INTEGER,
             hourly_wage INTEGER DEFAULT NULL,
-            certificate_expiry DATE DEFAULT NULL
+            certificate_expiry DATE DEFAULT NULL,
+            skills TEXT DEFAULT NULL
         )
     `);
 
@@ -83,6 +84,9 @@ db.serialize(() => {
             user_id INTEGER NOT NULL,
             date DATE NOT NULL,
             work_content TEXT NOT NULL,
+            work_location TEXT,
+            pc_number TEXT,
+            external_work_location TEXT,
             temperature REAL,
             appetite TEXT CHECK(appetite IN ('good', 'none')),
             medication_time INTEGER,
@@ -185,6 +189,59 @@ db.serialize(() => {
         )
     `);
 
+    // スタッフ日報テーブル
+    db.run(`
+        CREATE TABLE IF NOT EXISTS staff_daily_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            staff_id INTEGER NOT NULL,
+            date DATE NOT NULL,
+            work_report TEXT NOT NULL,
+            communication TEXT,
+            nakanuke_minutes INTEGER DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (staff_id) REFERENCES users(id),
+            UNIQUE(staff_id, date)
+        )
+    `);
+
+    // 体験入所予定テーブル
+    db.run(`
+        CREATE TABLE IF NOT EXISTS trial_visits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            visit_date DATE NOT NULL,
+            visit_time TIME NOT NULL,
+            is_visible INTEGER DEFAULT 1,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    // 署名テーブル
+    db.run(`
+        CREATE TABLE IF NOT EXISTS signatures (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            date DATE NOT NULL,
+            signature_data TEXT NOT NULL,
+            confirmed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            UNIQUE(user_id, date)
+        )
+    `);
+
+    // 署名マスター画像テーブル
+    db.run(`
+        CREATE TABLE IF NOT EXISTS signature_masters (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            image_data TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    `);
+
     // インデックス作成
     db.run(`CREATE INDEX IF NOT EXISTS idx_attendance_user_date ON attendance(user_id, date)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_daily_reports_user_date ON daily_reports(user_id, date)`);
@@ -193,6 +250,10 @@ db.serialize(() => {
     db.run(`CREATE INDEX IF NOT EXISTS idx_approval_requests_staff_id ON approval_requests(staff_id)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_approval_requests_status ON approval_requests(status)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_approval_requests_created_at ON approval_requests(created_at)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_staff_daily_reports_staff_date ON staff_daily_reports(staff_id, date)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_signatures_user_date ON signatures(user_id, date)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_trial_visits_date_time ON trial_visits(visit_date, visit_time)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_trial_visits_visible ON trial_visits(is_visible, visit_date)`);
 
     // デフォルトユーザー作成（セキュアなランダムパスワード）
     const adminPassword = generateSecurePassword(20);
