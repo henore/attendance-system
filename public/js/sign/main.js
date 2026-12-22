@@ -135,7 +135,9 @@ class SignApp {
   startSSE() {
     this.stopSSE();
     this.eventSource = new EventSource(API.EVENTS);
-    this.eventSource.onmessage = () => this.refreshReporterList();
+    this.eventSource.onmessage = (e) => {
+      if (e.data === 'update') this.refreshReporterList();
+    };
   }
 
   stopSSE() {

@@ -127,6 +127,11 @@ app.use(express.static('public', {
     }
 }));
 
+// SSEエンドポイント（セッション不要、ミドルウェアの前に配置）
+const { sseHandler, emitter: signEvents } = require('./utils/sign-events');
+app.get('/api/sign/events', sseHandler);
+app.locals.signEvents = signEvents;
+
 // 本番環境でのセッションシークレット未設定チェック
 if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
     console.error('⚠️  警告: SESSION_SECRET が未設定です。本番環境では必ず設定してください');
@@ -176,7 +181,6 @@ const trialVisitsRouter = require('./routes/trial-visits')(dbGet, dbAll, dbRun, 
 const lineRouter = require('./routes/line');
 const excelExportRouter = require('./routes/excel-export')(dbGet, dbAll, dbRun, requireAuth, requireRole);
 const holidaysRouter = require('./routes/holidays')(requireAuth);
-const { sseHandler, emitter: signEvents } = require('./utils/sign-events');
 const signRouter = require('./routes/sign')(dbGet, dbAll, dbRun);
 
 // 認証チェック用エンドポイント（認証前でもアクセス可能）
@@ -219,9 +223,7 @@ app.use('/api/trial-visits', requireAuth, requireRole(['staff', 'admin']), trial
 app.use('/api/line', requireAuth, lineRouter);
 app.use('/api/excel', requireAuth, requireRole(['admin']), excelExportRouter);
 app.use('/api/holidays', holidaysRouter);
-app.get('/api/sign/events', sseHandler);
 app.use('/api/sign', signRouter);
-app.locals.signEvents = signEvents;
 
 // サーバー日付取得エンドポイント（JST統一モジュール使用）
 app.get('/api/server-date', requireAuth, (req, res) => {

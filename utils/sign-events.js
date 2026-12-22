@@ -7,12 +7,14 @@ const emitter = new EventEmitter();
 const clients = new Set();
 
 function sseHandler(req, res) {
-  res.writeHead(200, {
+  res.set({
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive'
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no'
   });
-  res.write('\n');
+  res.flushHeaders();
+  res.write('data: connected\n\n');
   clients.add(res);
   req.on('close', () => clients.delete(res));
 }
