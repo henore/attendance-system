@@ -217,6 +217,23 @@ module.exports = (dbGet, dbAll, dbRun) => {
     }
   });
 
+  // 署名削除（再署名用）
+  router.delete('/delete', requireSignAuth, async (req, res) => {
+    try {
+      const userId = req.session.signUser.id;
+      const { date } = req.body;
+      if (!date) {
+        return res.status(400).json({ success: false, error: '日付が必要です' });
+      }
+      await dbRun('DELETE FROM signatures WHERE user_id = ? AND date = ?', [userId, date]);
+      console.log(`[署名削除（再署名）] ${req.session.signUser.name} - ${date}`);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('署名削除エラー:', error);
+      res.status(500).json({ success: false, error: '署名の削除に失敗しました' });
+    }
+  });
+
   // マスター署名のランダム取得（5件溜まっているユーザーのみ）
   router.get('/master-random', requireSignAuth, async (req, res) => {
     try {

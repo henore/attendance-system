@@ -8,6 +8,7 @@ const API = {
   DATA: (date) => `/api/sign/data/${date}`,
   MONTHLY_STATUS: '/api/sign/monthly-status',
   SAVE: '/api/sign/save',
+  DELETE: '/api/sign/delete',
   TODAY_REPORTERS: '/api/sign/today-reporters',
   MASTER_RANDOM: '/api/sign/master-random',
   MASTER_COUNT: '/api/sign/master-count',
@@ -232,9 +233,12 @@ class SignApp {
               ${data.signedAt ? `<div class="text-muted mt-2" style="font-size:0.8rem;"><i class="fas fa-clock"></i> 署名日時: ${new Date(data.signedAt).toLocaleString('ja-JP')}</div>` : ''}
             </div>
           ` : ''}
-          <div class="text-center mt-3">
+          <div class="text-center mt-3 mb-3 d-flex justify-content-center gap-2">
             <button class="btn btn-secondary" id="signedLogoutBtn">
               <i class="fas fa-sign-out-alt"></i> ログアウト
+            </button>
+            <button class="btn btn-outline-primary" id="resignBtn">
+              <i class="fas fa-pen-nib"></i> 署名を書き直す
             </button>
           </div>
         ` : ''}
@@ -314,6 +318,9 @@ class SignApp {
 
     const signedLogoutBtn = document.getElementById('signedLogoutBtn');
     if (signedLogoutBtn) signedLogoutBtn.addEventListener('click', () => this.handleLogout());
+
+    const resignBtn = document.getElementById('resignBtn');
+    if (resignBtn) resignBtn.addEventListener('click', () => this.showResignScreen());
 
     document.getElementById('calendarToggle').addEventListener('click', () => {
       const body = document.getElementById('calendarBody');
@@ -510,6 +517,20 @@ class SignApp {
       hasDrawn = false;
       hint.style.display = 'block';
     }};
+  }
+
+  async showResignScreen() {
+    if (!confirm('現在の署名を削除して書き直しますか？')) return;
+    try {
+      await fetch(API.DELETE, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: this.currentDate })
+      });
+      this.showSignatureScreen();
+    } catch {
+      this.showNotification('署名の削除に失敗しました', 'danger');
+    }
   }
 
   clearSignature() {
