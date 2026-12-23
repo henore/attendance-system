@@ -66,16 +66,16 @@ class SignApp {
               </div>
             </div>
             <hr class="my-4">
-            <form id="signLoginForm">
+            <form id="signLoginForm" autocomplete="off">
               <div class="mb-3">
                 <label for="signUsername" class="form-label">IDを選択</label>
-                <select class="form-select" id="signUsername" required>
+                <select class="form-select" id="signUsername" required autocomplete="off">
                   ${options}
                 </select>
               </div>
               <div class="mb-3">
                 <label for="signPassword" class="form-label">パスワード</label>
-                <input type="password" class="form-control" id="signPassword" autocomplete="current-password" required>
+                <input type="password" class="form-control" id="signPassword" autocomplete="new-password" required>
               </div>
               <button type="submit" class="btn btn-primary w-100" ${reporters.length === 0 ? 'disabled' : ''}>
                 <i class="fas fa-sign-in-alt"></i> ログイン
