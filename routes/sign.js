@@ -199,11 +199,11 @@ module.exports = (dbGet, dbAll, dbRun) => {
 
       console.log(`[署名完了] ${req.session.signUser.name} - ${date}`);
 
-      // マスター画像が5件未満なら自動蓄積
+      // マスター画像が10件未満なら自動蓄積
       const masterCount = await dbGet(
         'SELECT COUNT(*) as cnt FROM signature_masters WHERE user_id = ?', [userId]
       );
-      if (masterCount.cnt < 5) {
+      if (masterCount.cnt < 10) {
         await dbRun(
           'INSERT INTO signature_masters (user_id, image_data) VALUES (?, ?)',
           [userId, signatureData]
