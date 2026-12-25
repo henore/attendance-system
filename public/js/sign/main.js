@@ -126,9 +126,21 @@ class SignApp {
       const days = ['日', '月', '火', '水', '木', '金', '土'];
       dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
     }
+    this.loginDate = now.getDate();
+    this.dateCheckTimer = setInterval(() => {
+      const current = new Date().getDate();
+      if (current !== this.loginDate) {
+        this.stopLoginClock();
+        this.showLoginScreen();
+      }
+    }, 3600000);
   }
 
   stopLoginClock() {
+    if (this.dateCheckTimer) {
+      clearInterval(this.dateCheckTimer);
+      this.dateCheckTimer = null;
+    }
     this.stopSSE();
   }
 
